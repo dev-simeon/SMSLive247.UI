@@ -10,6 +10,14 @@
                 <FormInput Label="Last Name" @bind-Value="subUser.LastName" Required="true" />
                 <FormInput Label="Phone Number" @bind-Value="subUser.Phone" Required="true" />
                 <FormInput Label="Delivery Email" Type="email" @bind-Value="subUser.Email" Required="true" />
+                <FormSelect @bind-Value="countryCode"
+                            Label="Country Code"
+                            Variant="FormSelect<int?>.SelectVariant.Country"
+                            Required="true" />
+                <FormSelect @bind-Value="timeZone"
+                            Label="Time Zone (GMT Offset)"
+                            Variant="FormSelect<int?>.SelectVariant.TimeZone"
+                            Required="true" />
             }
             else if (editMode == EditModeEnum.EDIT)
             {
@@ -61,6 +69,8 @@
     private AccountResponse subUser = new();
     private AccountResponse? subAccount;
     private EditModeEnum editMode = EditModeEnum.CREATE;
+    private int? countryCode;
+    private int? timeZone;
 
     public void Show(AccountResponse parent, AccountResponse? child, bool readOnly = false)
     {
@@ -70,6 +80,8 @@
             editMode = EditModeEnum.CREATE;
             modalTitle = "Add Sub User";
             subUser = new();
+            countryCode = null;
+            timeZone = null;
         }
         else
         {
@@ -90,6 +102,12 @@
         {
             if (editMode == EditModeEnum.CREATE)
             {
+                if (countryCode is null || timeZone is null)
+                {
+                    await alert.Error("Select a country code and time zone before creating the sub-user.");
+                    return;
+                }
+
                 var request = new AccountCreateRequest
                 {
                     FirstName = subUser.FirstName,
@@ -97,7 +115,9 @@
                     Phone = subUser.Phone,
                     Email = subUser.Email,
                     AccountName = subUser.AccountName,
-                    Password = GeneratePassword(12)
+                    Password = GeneratePassword(12),
+                    CountryCode = countryCode.Value,
+                    TimeZone = timeZone.Value
                 };
 
                 await subClient.Impersonate(subAccount).AccountCreateAsync(request);

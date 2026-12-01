@@ -43,6 +43,10 @@
                         </span>
                     }
                 </Column>
+                <Column Header="Transfer">
+                    <Button Text="Transfer" Icon="Icon.IconStyle.ArrowRightLeft" Style="ColorStyle.Info"
+                            OnClick="() => transferModal.Show(Sub.Account, context)" />
+                </Column>
                 <Column>
                     <Actions OnEdit="() => subUserModal.Show(Sub.Account, context)"
                              OnDelete="() => DeleteSubUser(context)">
