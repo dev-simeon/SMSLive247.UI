@@ -97,7 +97,7 @@ namespace SMSLive247.UI.Shared
                 Title = "Wallet",
                 Items =
                 [
-                    new NavItem { Title = "Buy/Topup",  Url = Routes.Wallet.Purchase,   Icon = Icon.IconStyle.CreditCard },
+                    new NavItem { Title = "Recharge",  Url = Routes.Wallet.Purchase,   Icon = Icon.IconStyle.CreditCard },
                     new NavItem { Title = "Transfers",  Url = Routes.Wallet.Transfers,  Icon = Icon.IconStyle.ArrowRightLeft },
                     new NavItem { Title = "Pricing",    Url = Routes.Wallet.Pricing,    Icon = Icon.IconStyle.Tag }
                 ]

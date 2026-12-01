@@ -10,14 +10,14 @@
         <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <!-- Left: Title -->
             <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 text-brand-600">
+                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 text-brand-600">
                     <Icon Style="Icon.IconStyle.Mail" CssClass="text-xl text-brand-600" />
                 </div>
                 <div>
                     <p class="text-xs font-bold tracking-widest text-slate-500 uppercase">
                         Message Delivery Report
                     </p>
-                    <h1 class="text-2xl leading-tight font-black text-slate-500">
+                    <h1 class="text-2xl/tight font-black text-slate-500">
                         Batch #@(batch?.BatchID.ToString() ?? Id ?? "—")
                     </h1>
                 </div>
@@ -38,7 +38,7 @@
         {
             <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div class="flex min-w-0 items-center gap-3.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-slate-400 shadow-sm">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-slate-400 shadow-sm">
                         <Icon Style="Icon.IconStyle.Fingerprint" CssClass="text-xl text-slate-400" />
                     </span>
                     <div class="flex min-w-0 flex-col justify-center">
@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="flex min-w-0 items-center gap-3.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-slate-400 shadow-sm">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-slate-400 shadow-sm">
                         <Icon Style="Icon.IconStyle.Clock" CssClass="text-xl text-slate-400" />
                     </span>
                     <div class="flex min-w-0 flex-col justify-center">
@@ -58,7 +58,7 @@
                 </div>
 
                 <div class="flex min-w-0 items-center gap-3.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-blue-500 shadow-sm">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-blue-500 shadow-sm">
                            <WalletIcon Wallet="@batch.Wallet" />
                     </span>
                     <div class="flex min-w-0 flex-col justify-center">
@@ -68,7 +68,7 @@
                 </div>
 
                 <div class="flex min-w-0 items-center gap-3.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-slate-400 shadow-sm">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-white text-slate-400 shadow-sm">
                         <Icon Style="Icon.IconStyle.Mail" CssClass="text-xl text-slate-400" />
                     </span>
                     <div class="flex min-w-0 flex-col justify-center">
@@ -97,7 +97,7 @@
     {
         <div class="flex flex-col items-start justify-between gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-blue-900 shadow-sm sm:flex-row sm:items-center sm:p-5">
             <div class="flex items-center gap-3">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                     <Icon Style="Icon.IconStyle.Clock" CssClass="text-lg text-blue-600" />
                 </div>
                 <div>
@@ -128,7 +128,7 @@
                 <ChildContent>
                     <!-- Donut Graphic -->
                     <div class="flex items-center justify-center py-4">
-                        <div class="relative h-40 w-40 rounded-full" style="background: @GetDonutGradient();">
+                        <div class="relative size-40 rounded-full" style="background: @GetDonutGradient()">
                             <div class="absolute inset-3 flex flex-col items-center justify-center rounded-full bg-white shadow-inner">
                                 <span class="text-2xl font-black text-slate-900">@successRate%</span>
                                 <span class="mt-0.5 font-bold tracking-widest text-[10px] text-slate-400 uppercase">Success</span>
@@ -140,7 +140,7 @@
                     <ul class="mt-3 divide-y divide-slate-100">
                         <li class="flex items-center justify-between rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
                             <div class="flex items-center gap-2.5">
-                                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500"></span>
+                                <span class="size-2.5 shrink-0 rounded-full bg-emerald-500"></span>
                                 <span class="text-sm font-medium text-slate-700">Delivered</span>
                             </div>
                             <span class="text-sm font-bold text-slate-900">@delivered.ToString("#,##0")</span>
@@ -148,7 +148,7 @@
 
                         <li class="flex items-center justify-between rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
                             <div class="flex items-center gap-2.5">
-                                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-500"></span>
+                                <span class="size-2.5 shrink-0 rounded-full bg-blue-500"></span>
                                 <span class="text-sm font-medium text-slate-700">Accepted</span>
                             </div>
                             <span class="text-sm font-bold text-slate-900">@accepted.ToString("#,##0")</span>
@@ -156,7 +156,7 @@
 
                         <li class="flex items-center justify-between rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
                             <div class="flex items-center gap-2.5">
-                                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500"></span>
+                                <span class="size-2.5 shrink-0 rounded-full bg-amber-500"></span>
                                 <span class="text-sm font-medium text-slate-700">Undeliverable</span>
                             </div>
                             <span class="text-sm font-bold text-slate-900">@undelivered.ToString("#,##0")</span>
@@ -164,7 +164,7 @@
 
                         <li class="flex items-center justify-between rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
                             <div class="flex items-center gap-2.5">
-                                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"></span>
+                                <span class="size-2.5 shrink-0 rounded-full bg-red-500"></span>
                                 <span class="text-sm font-medium text-slate-700">Rejected</span>
                             </div>
                             <span class="text-sm font-bold text-slate-900">@rejected.ToString("#,##0")</span>
@@ -172,7 +172,7 @@
 
                         <li class="flex items-center justify-between rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
                             <div class="flex items-center gap-2.5">
-                                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-violet-500"></span>
+                                <span class="size-2.5 shrink-0 rounded-full bg-violet-500"></span>
                                 <span class="text-sm font-medium text-slate-700">Expired</span>
                             </div>
                             <span class="text-sm font-bold text-slate-900">@expired.ToString("#,##0")</span>

@@ -1,8 +1,8 @@
 ﻿@inject NavigationManager nav
 
-<header class="sticky top-0 z-10 flex h-16 items-center justify-between 
-    border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-black 
-    px-4 backdrop-blur-md sm:px-6">
+<header class="sticky top-0 z-10 flex h-16 items-center justify-between
+    border-b border-slate-200 bg-white px-4 backdrop-blur-md sm:px-6
+    dark:border-slate-700 dark:bg-black">
     <div class="flex items-center gap-3">
         <button @onclick="OnMenuClick"
                 class="-ml-2 rounded-md p-2 text-slate-600 hover:text-brand-600 lg:hidden">
@@ -11,8 +11,8 @@
 
         @* Mobile Logo *@
         <div class="flex items-center lg:hidden">
-            <img src="/smslive-logo-2.png" class="h-12 w-auto block dark:hidden" alt="SMSLive247" />
-            <img src="/smslive-logo-1.png" class="h-12 w-auto hidden dark:block" alt="SMSLive247" />
+            <img src="/smslive-logo-2.png" class="block h-12 w-auto dark:hidden" alt="SMSLive247" />
+            <img src="/smslive-logo-1.png" class="hidden h-12 w-auto dark:block" alt="SMSLive247" />
         </div>
 
         @* Breadcrumb *@
@@ -23,7 +23,7 @@
         @if (Account is not null)
         {
             @* Credits Pill *@
-            <div class="hidden items-center gap-4 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-1.5 sm:flex">
+            <div class="hidden items-center gap-4 rounded-lg border border-slate-200 px-4 py-1.5 sm:flex dark:border-slate-700">
                 <FormatBalance Wallet="@Account.Wallet" 
                                Balance="@Account.WalletBalance" 
                                Title="Available Balance" />
@@ -31,7 +31,7 @@
         }
         
         @* Actions *@
-        <Button Icon="Icon.IconStyle.CreditCard" Text="Top Up" 
+        <Button Icon="Icon.IconStyle.CreditCard" Text="Recharge..." 
                 OnClick="() => nav.NavigateTo(Const.Routes.Wallet.Purchase)" />
 
         <ThemeToggle />

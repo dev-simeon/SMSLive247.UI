@@ -3,7 +3,7 @@
     <Card HeaderText="Step 3 of 3: Compose Message">
         <HeaderRight>
             <button type="button" @onclick="() => CurrentStepChanged.InvokeAsync(2)"
-            class="text-sm font-med0ium text-slate-500 hover:text-brand-500 hover:underline">
+                class="text-sm font-med0ium text-slate-500 hover:text-brand-500 hover:underline">
                 &larr; Back to Phone Column
             </button>
         </HeaderRight>
@@ -30,7 +30,7 @@
                 <!-- Full-width Message Template Editor -->
                 <div class="w-full">
                     <ContentEditor
-                        @ref="templateEditor1" 
+                        @ref="contentEditor" 
                         @bind-Value="Model.MessageText" 
                         @bind-Value:after="OnModelChanged.InvokeAsync" />
                 </div>
@@ -46,17 +46,16 @@
     [Parameter, EditorRequired] public required EventCallback<int> CurrentStepChanged { get; set; }
     [Parameter, EditorRequired] public required EventCallback OnModelChanged { get; set; }
 
-    private ContentEditor?  templateEditor1;
-    private ContentEditor2? templateEditor2;
+    private ContentEditor? contentEditor;
 
     private async Task AddPlaceholder(string fieldName)
     {
-        if (templateEditor1 != null)
+        if (contentEditor != null)
         {
             fieldName = fieldName.Replace(" ", "");
             var cssClass = "bg-brand-100 text-brand-700 px-2 py-0.5 rounded-sm text-sm uppercase inline-block align-middle select-none";
             var chipHtml = $"<span contenteditable=false data-value='{{{fieldName}}}' class='{cssClass}'>{fieldName}</span>";
-            await templateEditor1.InsertHtmlContentAsync(chipHtml);
+            await contentEditor.InsertHtmlContentAsync(chipHtml);
         }
     }
 
