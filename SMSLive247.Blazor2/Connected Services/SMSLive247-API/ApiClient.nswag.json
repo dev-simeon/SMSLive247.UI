@@ -4,6 +4,11 @@
     "title": "SMSLive247 API",
     "version": "v5"
   },
+  "servers": [
+    {
+      "url": "https://api.smslive247.com"
+    }
+  ],
   "paths": {
     "/api/v5/accounts": {
       "get": {
@@ -2232,35 +2237,6 @@
           "Wallet Conversion"
         ],
         "operationId": "ConversionPreview",
-        "parameters": [
-          {
-            "name": "PageNumber",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "maximum": 1000.0,
-              "minimum": 1.0
-            }
-          },
-          {
-            "name": "PageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "maximum": 500.0,
-              "minimum": 5.0
-            }
-          },
-          {
-            "name": "SearchText",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -2284,6 +2260,13 @@
         "operationId": "ConversionBegin",
         "parameters": [
           {
+            "name": "agree",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "password",
             "in": "query",
             "schema": {
@@ -2293,7 +2276,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversionResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -3610,6 +3600,10 @@
             "readOnly": true,
             "format": "int64"
           },
+          "accountID": {
+            "type": "string",
+            "readOnly": true
+          },
           "senderID": {
             "type": "string",
             "readOnly": true
@@ -3657,8 +3651,13 @@
             "type": "string",
             "readOnly": true
           },
-          "accountID": {
+          "remarks": {
             "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "deleted": {
+            "type": "boolean",
             "readOnly": true
           },
           "reports": {
