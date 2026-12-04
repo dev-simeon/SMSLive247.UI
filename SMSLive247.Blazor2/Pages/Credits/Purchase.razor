@@ -43,12 +43,7 @@
                             <Column Header="Sub Total" Align="right">
                                 <FormatNumber Currency="@context.SubTotal"></FormatNumber>
                             </Column>
-                            <Column Header="Tax Amount" Align="right">
-                                <FormatNumber Currency="@context.TaxAmount"></FormatNumber>
-                            </Column>
-                            <Column Header="Total Amount" Align="right">
-                                <FormatNumber Currency="@context.TotalAmount"></FormatNumber>
-                            </Column>
+                            
                         }
                         @if (isSmsWallet)
                         {
@@ -58,13 +53,13 @@
                             <Column Header="Unit Price" Align="right">
                                 <FormatNumber Currency="@context.Price"></FormatNumber>
                             </Column>
-                            <Column Header="Tax Amount" Align="right">
-                                <FormatNumber Currency="@context.TaxAmount"></FormatNumber>
-                            </Column>
-                            <Column Header="Total Amount" Align="right">
-                                <FormatNumber Currency="@context.TotalAmount"></FormatNumber>
-                            </Column>
                         }
+                        <Column Header="Tax Amount" Align="right">
+                            <FormatNumber Currency="@context.TaxAmount"></FormatNumber>
+                        </Column>
+                        <Column Header="Total Amount" Align="right">
+                            <FormatNumber Currency="@context.TotalAmount"></FormatNumber>
+                        </Column>
                         <Column Header="Reference">
                             <p class="font-mono">@context.Reference</p>
                         </Column>

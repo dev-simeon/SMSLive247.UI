@@ -1,4 +1,5 @@
-﻿<Modal Title="Transfer Balance" @bind-IsVisible="isVisible">
+﻿@inject SubAccountClient subClient
+<Modal Title="Transfer Balance" @bind-IsVisible="isVisible">
 
     <Body>
         <EditForm id="Transfer" Model="model" OnValidSubmit="BeginTransfer" class="space-y-6">
@@ -73,7 +74,7 @@
             if (!parentToChild)
                 model.Value = -model.Value;
 
-            await apiClient.TransferCreditAsync(model);
+            await subClient.Impersonate(parentAccount).TransferCreditAsync(model);
             await alert.Success("Credits transferred successfully.");
             await OnCompleted.InvokeAsync();
         }
