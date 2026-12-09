@@ -51,8 +51,11 @@
 
     private async Task HandleChange(ChangeEventArgs e)
     {
-        _currentSearchTerm = e.Value?.ToString()?.Trim() ?? "";
-        if (InstantSearch) await TriggerSearch();
+        _currentSearchTerm = e.Value?.ToString() ?? "";
+        await SearchTermChanged.InvokeAsync(_currentSearchTerm);
+
+        if (InstantSearch)
+            await RunSearch();
     }
 
     private async Task HandleKeydown(KeyboardEventArgs e)
@@ -63,7 +66,11 @@
     private async Task TriggerSearch()
     {
         await SearchTermChanged.InvokeAsync(_currentSearchTerm);
+        await RunSearch();
+    }
+
+    private async Task RunSearch()
+    {
         if (OnSearch.HasDelegate) await OnSearch.InvokeAsync();
-        StateHasChanged();
     }
 }

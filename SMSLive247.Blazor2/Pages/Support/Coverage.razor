@@ -65,7 +65,7 @@
     [CascadingParameter(Name = "MainAccount")] public required AccountState State { get; set; }
 
     private string searchText = "Nigeria";
-    private List<RouteResponse> items =[];
+    private List<RouteResponse> items = [];
     private List<RouteResponse> filteredItems = [];
 
     protected override async Task OnInitializedAsync()
@@ -76,7 +76,7 @@
 
             if (response.Result is not null)
             {
-                items = response.Result.Where(x => x.RouteTypeID == "PROMOTIONAL").ToList();
+                items = response.Result.ToList();
                 ApplySearch();
             }
         }
@@ -88,20 +88,22 @@
         {
             await alert.Error($"An error occurred while fetching coverage information. {ex.Message}");
         }
-        finally
-        {
-            items = [];
-        }
     }
 
     private void ApplySearch()
     {
-        if (string.IsNullOrWhiteSpace(searchText))
-            filteredItems = items;
-        else
-            filteredItems = items
-            .Where(x => (x.RouteName.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-                     || (x.ProviderID.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
-            .ToList();
+        var query = searchText.Trim();
+        filteredItems = string.IsNullOrEmpty(query)
+            ? items.ToList()
+            : items.Where(route =>
+                    Contains(route.RouteName, query)
+                    || Contains(route.ProviderID, query)
+                    || Contains(route.Network?.CountryName, query)
+                    || Contains(route.Network?.NetworkName, query)
+                    || Contains(route.RouteTypeID, query))
+                .ToList();
     }
+
+    private static bool Contains(string? value, string query) =>
+        value?.Contains(query, StringComparison.OrdinalIgnoreCase) == true;
 }
