@@ -1,0 +1,32 @@
+.transactional-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.document-panel {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.requests-table {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+@media (min-width: 1280px) {
+    .transactional-layout {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    }
+
+    .document-panel {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .requests-table {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}

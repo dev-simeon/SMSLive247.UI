@@ -50,8 +50,8 @@
 @code {
     [Parameter] public EventCallback OnCompleted { get; set; }
 
-    private bool isVisible = false;
-    private bool isSubmitting = false;
+    private bool isVisible;
+    private bool isSubmitting;
     private SenderIdRequest request = new();
 
     public void Show()
@@ -73,7 +73,7 @@
             if (request.SenderID.Length > 11)
                 throw new Exception("Sender ID cannot exceed 11 characters.");
 
-            await apiClient.SenderIdCreateAsync(request);
+            await apiClient.SenderIdRequestAsync(request);
 
             await alert.Success("Sender ID requested successfully.");
             await OnCompleted.InvokeAsync();

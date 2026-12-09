@@ -24,8 +24,8 @@ namespace SMSLive247.Blazor.Pages.ViewModels
         {
             return new SmsBatchCsvRequest()
             {
-                BatchFileID = "22",
-                PhoneNumberColumn = 0,
+                BatchFileID = SelectedFile?.BatchFileID,
+                PhoneNumberColumn = PhoneColumn.Value,
                 DeliveryTime = deliveryTime,
                 MessageText = base.MessageText,
                 SenderID = base.SenderId,

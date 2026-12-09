@@ -1787,7 +1787,7 @@
         "tags": [
           "Sender ID"
         ],
-        "operationId": "SenderIdCreate",
+        "operationId": "SenderIdRequest",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1821,35 +1821,28 @@
         }
       }
     },
-    "/api/v5/sender-ids/by-route": {
+    "/api/v5/sender-ids/{senderId}": {
       "post": {
         "tags": [
           "Sender ID"
         ],
-        "operationId": "SenderIdCreate2",
+        "operationId": "SenderIdRequestCorporate",
+        "parameters": [
+          {
+            "name": "senderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "Purpose",
-                  "SampleText",
-                  "SenderID"
-                ],
                 "properties": {
-                  "RouteType": {
-                    "type": "string"
-                  },
-                  "SenderID": {
-                    "type": "string"
-                  },
-                  "Purpose": {
-                    "type": "string"
-                  },
-                  "SampleText": {
-                    "type": "string"
-                  },
                   "files": {
                     "type": "array",
                     "items": {
@@ -1860,18 +1853,6 @@
                 }
               },
               "encoding": {
-                "RouteType": {
-                  "style": "form"
-                },
-                "SenderID": {
-                  "style": "form"
-                },
-                "Purpose": {
-                  "style": "form"
-                },
-                "SampleText": {
-                  "style": "form"
-                },
                 "files": {
                   "style": "form"
                 }
@@ -1891,9 +1872,7 @@
             }
           }
         }
-      }
-    },
-    "/api/v5/sender-ids/{senderId}": {
+      },
       "delete": {
         "tags": [
           "Sender ID"
@@ -1916,6 +1895,74 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SenderIdResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/sender-ids/kyc": {
+      "post": {
+        "tags": [
+          "Sender ID"
+        ],
+        "operationId": "KycUpload",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "Registration"
+                ],
+                "properties": {
+                  "Registration": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "License": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "Registration": {
+                  "style": "form"
+                },
+                "License": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KycUploadResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Sender ID"
+        ],
+        "operationId": "KycFetch",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KycUploadResponse"
                 }
               }
             }
@@ -2943,6 +2990,20 @@
           }
         }
       },
+      "KycUploadResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "registration": {
+            "type": "string",
+            "nullable": true
+          },
+          "license": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -3430,10 +3491,6 @@
           "senderID"
         ],
         "properties": {
-          "routeType": {
-            "type": "string",
-            "nullable": true
-          },
           "senderID": {
             "type": "string"
           },
