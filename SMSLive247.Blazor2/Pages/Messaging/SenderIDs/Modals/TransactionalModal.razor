@@ -126,7 +126,6 @@
 </SenderIdWizardModal>
 
 @code {
-    private const long MaxFileBytes = 15 * 1024 * 1024;
     private readonly string[] wizardSteps = ["Sender ID", "Documents", "Review"];
     private readonly Dictionary<string, (string Name, byte[] Content)> authorizationFiles = new(StringComparer.OrdinalIgnoreCase);
     private static readonly (string Key, string Label)[] Networks = [("mtn", "MTN"), ("airtel", "Airtel"), ("glo", "Glo"), ("9mobile", "9mobile")];
@@ -205,10 +204,10 @@
     private async Task SelectAuthorizationFile(string network, InputFileChangeEventArgs args)
     {
         var file = args.File;
-        if (!IsPdf(file) || file.Size > MaxFileBytes)
+        if (PdfFileValidation.GetErrorMessage(file, "Authorization letter") is { } error)
         {
             authorizationFiles.Remove(network);
-            await alert.Error("Select a PDF file that is 15 MB or smaller.", "Valid PDF required");
+            await alert.Error(error, "Invalid PDF");
             return;
         }
         try
@@ -223,8 +222,6 @@
             await alert.Error($"The authorization letter could not be read. {ex.Message}", "Unable to read file");
         }
     }
-
-    private static bool IsPdf(IBrowserFile file) => Path.GetExtension(file.Name).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
 
     private async Task Continue(MouseEventArgs _)
     {
@@ -293,7 +290,7 @@
     private static async Task<MemoryStream> ToMemoryStream(IBrowserFile file)
     {
         var stream = new MemoryStream();
-        await using var source = file.OpenReadStream(MaxFileBytes);
+        await using var source = file.OpenReadStream(PdfFileValidation.MaxFileSize);
         await source.CopyToAsync(stream);
         stream.Position = 0;
         return stream;

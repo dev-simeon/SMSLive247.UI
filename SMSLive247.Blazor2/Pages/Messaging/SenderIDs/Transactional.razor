@@ -33,13 +33,13 @@
                                     {
                                         if (!string.IsNullOrWhiteSpace(file))
                                         {
-                                            <a href="@file" download="@GetFileName(file)" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900/60" title="Download @GetFileName(file)">
-                                                <Icon Style="Icon.IconStyle.Download" /><span class="max-w-40 truncate">@GetFileName(file)</span>
+                                            <a href="@file" download target="_blank" rel="noopener noreferrer" class="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900/60" title="Download attachment">
+                                                <Icon Style="Icon.IconStyle.Download" /><span>Download</span>
                                             </a>
                                         }
                                         else
                                         {
-                                            <span class="inline-flex min-h-8 items-center rounded-md bg-slate-100 px-2.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300" title="The API returned a file reference, but not a downloadable URL.">@GetFileName(file)</span>
+                                            <span class="inline-flex min-h-8 items-center rounded-md bg-slate-100 px-2.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300" title="The API returned a file reference, but not a downloadable URL.">Attachment unavailable</span>
                                         }
                                     }
                                 </div>
@@ -77,11 +77,11 @@
                             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Required for corporate sender ID requests</p>
                         </div>
                     </div>
-                    @if (SavedCacUrl is { } savedCacUrl)
+                    @if (kycDocuments?.Registration is { } cacDocument && !string.IsNullOrWhiteSpace(cacDocument.Value))
                     {
                         <div class="mt-2 flex min-w-0 items-center justify-between gap-3 text-sm">
-                            <span class="flex min-w-0 items-center gap-2 text-slate-600 dark:text-slate-300"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">@SavedCacName</span></span>
-                            <a href="@savedCacUrl" target="_blank" rel="noopener noreferrer" class="shrink-0 font-medium text-brand-600 hover:underline dark:text-blue-400">Download</a>
+                            <span class="flex min-w-0 items-center gap-2 text-slate-600 dark:text-slate-300"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">@cacDocument.Name</span></span>
+                            <a href="@cacDocument.Value" target="_blank" rel="noopener noreferrer" class="shrink-0 font-medium text-brand-600 hover:underline dark:text-blue-400">View</a>
                         </div>
                     }
                     @if (HasApprovedTransactionalId)
@@ -90,19 +90,21 @@
                     }
                     else if (documentUploadMode != DocumentUploadMode.Cac)
                     {
-                        @if (SavedCacUrl is null)
-                        {
-                            <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400" disabled="@(isBusy || !string.IsNullOrWhiteSpace(kycLoadError))" @onclick="BeginCacUpload"><Icon Style="Icon.IconStyle.PlusCircle" />Add CAC</button>
-                        }
-                        else
-                        {
-                            <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400" disabled="@(isBusy || !string.IsNullOrWhiteSpace(kycLoadError))" @onclick="BeginCacUpload"><Icon Style="Icon.IconStyle.Refresh" />Replace</button>
-                        }
+                        <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400" disabled="@(isBusy || !string.IsNullOrWhiteSpace(kycLoadError))" @onclick="@(() => { cacFile = null; licenseFile = null; documentUploadMode = DocumentUploadMode.Cac; })">
+                            @if (string.IsNullOrWhiteSpace(kycDocuments?.Registration?.Value))
+                            {
+                                <Icon Style="Icon.IconStyle.PlusCircle" /> <span>Add CAC</span>
+                            }
+                            else
+                            {
+                                <Icon Style="Icon.IconStyle.Refresh" /> <span>Replace</span>
+                            }
+                        </button>
                     }
                 </div>
 
                 <label for="transactional-license-required" class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-200">
-                    <input id="transactional-license-required" type="checkbox" @bind="requiresLicense" disabled="@(isBusy || SavedLicenseUrl is not null || documentUploadMode == DocumentUploadMode.License)" class="mt-0.5 shrink-0 rounded border-slate-300 text-brand-600 focus:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60" />
+                    <input id="transactional-license-required" type="checkbox" @bind="requiresLicense" disabled="@(isBusy || !string.IsNullOrWhiteSpace(kycDocuments?.License?.Value) || documentUploadMode == DocumentUploadMode.License)" class="mt-0.5 shrink-0 rounded border-slate-300 text-brand-600 focus:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60" />
                     <span>My business requires an operating licence</span>
                 </label>
 
@@ -115,25 +117,27 @@
                             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">For businesses that require a regulatory operating licence</p>
                         </div>
                     </div>
-                    @if (SavedLicenseUrl is { } savedLicenseUrl)
+                    @if (kycDocuments?.License is { } licenseDocument && !string.IsNullOrWhiteSpace(licenseDocument.Value))
                     {
                         <div class="mt-2 flex min-w-0 items-center justify-between gap-3 text-sm">
-                            <span class="flex min-w-0 items-center gap-2 text-slate-600 dark:text-slate-300"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">@SavedLicenseName</span></span>
-                            <a href="@savedLicenseUrl" target="_blank" rel="noopener noreferrer" class="shrink-0 font-medium text-brand-600 hover:underline dark:text-blue-400">Download</a>
+                            <span class="flex min-w-0 items-center gap-2 text-slate-600 dark:text-slate-300"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">@licenseDocument.Name</span></span>
+                            <a href="@licenseDocument.Value" target="_blank" rel="noopener noreferrer" class="shrink-0 font-medium text-brand-600 hover:underline dark:text-blue-400">View</a>
                         </div>
                     }
                     @if (documentUploadMode != DocumentUploadMode.License)
                     {
-                        @if (SavedLicenseUrl is null)
-                        {
-                            <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400" disabled="@(isBusy || !HasKycCacDocument || !string.IsNullOrWhiteSpace(kycLoadError))" @onclick="BeginLicenseUpload"><Icon Style="Icon.IconStyle.PlusCircle" />Add operating licence</button>
-                        }
-                        else
-                        {
-                            <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400" disabled="@(isBusy || !HasKycCacDocument || !string.IsNullOrWhiteSpace(kycLoadError))" @onclick="BeginLicenseUpload"><Icon Style="Icon.IconStyle.Refresh" />Replace</button>
-                        }
+                        <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400" disabled="@(isBusy || !HasCacDocument || !string.IsNullOrWhiteSpace(kycLoadError))" @onclick="@(() => { requiresLicense = true; cacFile = null; licenseFile = null; documentUploadMode = DocumentUploadMode.License; })">
+                            @if (string.IsNullOrWhiteSpace(kycDocuments?.License?.Value))
+                            {
+                                <Icon Style="Icon.IconStyle.PlusCircle" /> <span>Add operating licence</span>
+                            }
+                            else
+                            {
+                                <Icon Style="Icon.IconStyle.Refresh" /> <span>Replace</span>
+                            }
+                        </button>
                     }
-                    @if (!HasKycCacDocument && SavedLicenseUrl is null)
+                    @if (!HasCacDocument && string.IsNullOrWhiteSpace(kycDocuments?.License?.Value))
                     {
                         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Upload a CAC first to add an operating license.</p>
                     }
@@ -145,24 +149,12 @@
             {
                 <div class="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700">
                     <h3 class="font-semibold text-slate-900 dark:text-slate-100">@(documentUploadMode == DocumentUploadMode.License ? "Add or replace operating license" : "Add or replace CAC document")</h3>
-                    @if (documentUploadMode == DocumentUploadMode.License)
-                    {
-                        <Notice Variant="Notice.NoticeVariant.Info" CssClass="mt-3">
-                            Only the operating license will be uploaded. Your saved CAC will remain unchanged.
-                        </Notice>
-                    }
-                    else
-                    {
-                        <Notice Variant="Notice.NoticeVariant.Info" CssClass="mt-3">
-                            Only the CAC document will be uploaded. Your saved operating license will remain unchanged.
-                        </Notice>
-                    }
 
                     @if (documentUploadMode == DocumentUploadMode.Cac)
                     {
                         <InputFile id="transactional-cac" accept=".pdf,application/pdf" aria-label="Select CAC registration PDF" OnChange="SelectCacFile" class="peer sr-only" />
                         <label for="transactional-cac" class="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 transition hover:border-brand-500 hover:bg-blue-50 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800">
-                            <span class="min-w-0 truncate font-medium">@(cacFile?.Name ?? (SavedCacUrl is null ? "Choose CAC PDF" : "Choose replacement CAC PDF"))</span>
+                            <span class="min-w-0 truncate font-medium">@(cacFile?.Name ?? (string.IsNullOrWhiteSpace(kycDocuments?.Registration?.Value) ? "Choose CAC PDF" : "Choose replacement CAC PDF"))</span>
                             <span class="shrink-0 rounded-md bg-blue-50 px-3 py-1.5 font-semibold text-brand-700 dark:bg-slate-800 dark:text-blue-300">Browse</span>
                         </label>
                         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">PDF only, up to 15 MB.</p>
@@ -178,8 +170,8 @@
                     }
 
                     <div class="mt-4 flex flex-wrap items-center gap-2">
-                        <Button Icon="Icon.IconStyle.FileText" Text="@(documentUploadMode == DocumentUploadMode.License ? "Save license" : "Save CAC")" IsDisabled="@(!CanUploadKyc || isBusy)" IsBusy="@isBusy" OnClick="UploadBusinessDocuments" />
-                        <Button Text="Cancel" Style="ColorStyle.Secondary" IsDisabled="@isBusy" OnClick="CancelDocumentUpload" />
+                        <Button Icon="Icon.IconStyle.FileText" Text="Upload" IsDisabled="@(!CanUploadKyc || isBusy)" IsBusy="@isBusy" OnClick="UploadBusinessDocuments" />
+                        <Button Text="Cancel" Style="ColorStyle.Secondary" IsDisabled="@isBusy" OnClick="@(() => { cacFile = null; licenseFile = null; documentUploadMode = DocumentUploadMode.None; })" />
                     </div>
                 </div>
             }
@@ -189,12 +181,18 @@
             <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Authorization letter samples</h2>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Complete each letter on your organization's letterhead and return it as a separate PDF.</p>
             <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
-                @foreach (var network in Networks)
-                {
-                    <a href="@AuthorizationTemplateUrl(network)" download="@AuthorizationTemplateFileName(network)" class="inline-flex items-center gap-2 py-1 text-sm font-medium text-brand-600 no-underline hover:text-brand-700 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-blue-400 dark:hover:text-blue-300">
-                        <Icon Style="Icon.IconStyle.Download" /> @network letter
-                    </a>
-                }
+                <a href="/documents/sender-id-authorization/MTN-Authorization-Letter.docx" download class="inline-flex items-center gap-2 py-1 text-sm font-medium text-brand-600 no-underline hover:text-brand-700 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-blue-400 dark:hover:text-blue-300">
+                    <Icon Style="Icon.IconStyle.Download" /> MTN letter
+                </a>
+                <a href="/documents/sender-id-authorization/Airtel-Authorization-Letter.docx" download class="inline-flex items-center gap-2 py-1 text-sm font-medium text-brand-600 no-underline hover:text-brand-700 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-blue-400 dark:hover:text-blue-300">
+                    <Icon Style="Icon.IconStyle.Download" /> Airtel letter
+                </a>
+                <a href="/documents/sender-id-authorization/Glo-Authorization-Letter.docx" download class="inline-flex items-center gap-2 py-1 text-sm font-medium text-brand-600 no-underline hover:text-brand-700 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-blue-400 dark:hover:text-blue-300">
+                    <Icon Style="Icon.IconStyle.Download" /> Glo letter
+                </a>
+                <a href="/documents/sender-id-authorization/9mobile-Authorization-Letter.docx" download class="inline-flex items-center gap-2 py-1 text-sm font-medium text-brand-600 no-underline hover:text-brand-700 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-blue-400 dark:hover:text-blue-300">
+                    <Icon Style="Icon.IconStyle.Download" /> 9mobile letter
+                </a>
             </div>
         </Card>
     </aside>
@@ -217,22 +215,16 @@
     private bool requiresLicense;
     private bool isBusy;
     private DocumentUploadMode documentUploadMode;
-    private static readonly string[] Networks = ["MTN", "Airtel", "Glo", "9mobile"];
     private bool HasApprovedTransactionalId => Items.Any(item => string.Equals(item.Status, "APPROVED", StringComparison.OrdinalIgnoreCase));
-    private string? SavedCacUrl => GetSavedDocumentUrl(kycDocuments?.Registration, ["CAC_", "Certificate"]);
-    private string? SavedLicenseUrl => GetSavedDocumentUrl(kycDocuments?.License, ["License", "Licence"]);
-    private string SavedCacName => GetSavedDocumentName(kycDocuments?.Registration, SavedCacUrl, "CAC document");
-    private string SavedLicenseName => GetSavedDocumentName(kycDocuments?.License, SavedLicenseUrl, "Operating license");
-    private bool HasCacDocument => !string.IsNullOrWhiteSpace(SavedCacUrl);
-    private bool HasKycCacDocument => !string.IsNullOrWhiteSpace(kycDocuments?.Registration?.Value);
+    private bool HasCacDocument => !string.IsNullOrWhiteSpace(kycDocuments?.Registration?.Value);
     private bool CanUploadKyc => string.IsNullOrWhiteSpace(kycLoadError) && (documentUploadMode switch
     {
         DocumentUploadMode.Cac => !HasApprovedTransactionalId && cacFile is not null,
-        DocumentUploadMode.License => HasKycCacDocument && licenseFile is not null,
+        DocumentUploadMode.License => HasCacDocument && licenseFile is not null,
         _ => false
     });
     // Requests require the CAC, and the licence when the user says their business needs one.
-    private bool CanRequestTransactionalId => HasCacDocument && (!requiresLicense || SavedLicenseUrl is not null);
+    private bool CanRequestTransactionalId => HasCacDocument && (!requiresLicense || !string.IsNullOrWhiteSpace(kycDocuments?.License?.Value));
 
     protected override async Task OnInitializedAsync()
     {
@@ -240,42 +232,9 @@
         requiresLicense = !string.IsNullOrWhiteSpace(kycDocuments?.License?.Value);
     }
 
-    private void BeginCacUpload()
+    protected override void OnParametersSet()
     {
-        if (isBusy || HasApprovedTransactionalId)
-            return;
-
-        cacFile = null;
-        licenseFile = null;
-        documentUploadMode = DocumentUploadMode.Cac;
-    }
-
-    private void BeginLicenseUpload()
-    {
-        if (isBusy || !HasKycCacDocument)
-            return;
-
-        requiresLicense = true;
-        cacFile = null;
-        licenseFile = null;
-        documentUploadMode = DocumentUploadMode.License;
-    }
-
-    private void CancelDocumentUpload()
-    {
-        if (isBusy)
-            return;
-
-        cacFile = null;
-        licenseFile = null;
-        documentUploadMode = DocumentUploadMode.None;
-    }
-
-    private enum DocumentUploadMode
-    {
-        None,
-        Cac,
-        License
+        ApplyFilters();
     }
 
     private async Task FetchKycDocuments()
@@ -307,77 +266,6 @@
 
     }
 
-    protected override void OnParametersSet()
-    {
-        ApplyFilters();
-    }
-
-    private string? FindBusinessDocument(string[] markers) => Items
-        .OrderByDescending(item => string.Equals(item.Status, "APPROVED", StringComparison.OrdinalIgnoreCase))
-        .ThenByDescending(item => item.DateRequested)
-        .SelectMany(item => item.Files ?? [])
-        .FirstOrDefault(file => markers.Any(marker => GetFileName(file).Contains(marker, StringComparison.OrdinalIgnoreCase)));
-
-    private string? GetSavedDocumentUrl(KycDocumentResponse? document, string[] legacyFileNames) =>
-        !string.IsNullOrWhiteSpace(document?.Value) ? document.Value : FindBusinessDocument(legacyFileNames);
-
-    private static string GetSavedDocumentName(KycDocumentResponse? document, string? url, string fallbackName) =>
-        !string.IsNullOrWhiteSpace(document?.Name)
-            ? document.Name
-            : !string.IsNullOrWhiteSpace(url) ? GetFileName(url) : fallbackName;
-
-    private void ApplyFilters()
-    {
-        IEnumerable<SenderIdResponse> filtered = Items;
-        if (!string.IsNullOrWhiteSpace(searchStatus))
-            filtered = filtered.Where(x => string.Equals(x.Status, searchStatus, StringComparison.OrdinalIgnoreCase));
-        if (!string.IsNullOrWhiteSpace(searchQuery))
-            filtered = filtered.Where(x => x.SenderID?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false);
-        filteredItems = filtered.ToList();
-    }
-
-    private Task OnStatusChanged()
-    {
-        ApplyFilters();
-        return Task.CompletedTask;
-    }
-
-    private async Task SelectCacFile(InputFileChangeEventArgs args)
-    {
-        var file = args.File;
-        if (!Path.GetExtension(file.Name).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
-        {
-            cacFile = null;
-            await alert.Error("Upload your Certificate of Incorporation as a PDF file.", "PDF file required");
-            return;
-        }
-        if (file.Size > 15 * 1024 * 1024)
-        {
-            cacFile = null;
-            await alert.Error("The CAC document must be 15 MB or smaller.", "File too large");
-            return;
-        }
-        cacFile = file;
-    }
-
-    private async Task SelectLicenseFile(InputFileChangeEventArgs args)
-    {
-        var file = args.File;
-        if (!Path.GetExtension(file.Name).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
-        {
-            licenseFile = null;
-            await alert.Error("Upload your operating licence as a PDF file.", "PDF file required");
-            return;
-        }
-        if (file.Size > 15 * 1024 * 1024)
-        {
-            licenseFile = null;
-            await alert.Error("The operating licence must be 15 MB or smaller.", "File too large");
-            return;
-        }
-        licenseFile = file;
-    }
-
     private async Task UploadBusinessDocuments()
     {
         if (!CanUploadKyc || isBusy)
@@ -387,9 +275,13 @@
         try
         {
             isBusy = true;
-            await apiClient.KycUploadDocumentsAsync(
-                uploadLicense ? null : cacFile,
-                uploadLicense ? licenseFile : null);
+            var selectedFile = uploadLicense ? licenseFile! : cacFile!;
+            var fileParameter = new FileParameter(selectedFile, PdfFileValidation.MaxFileSize);
+            FileParameter? registration = uploadLicense ? null : fileParameter;
+            FileParameter? license = uploadLicense ? fileParameter : null;
+
+            // The regenerated client will accept null for the document not being uploaded.
+            await apiClient.KycUploadAsync(registration!, license!);
             requiresLicense = requiresLicense || uploadLicense;
             cacFile = null;
             licenseFile = null;
@@ -413,29 +305,6 @@
         }
     }
 
-    private void OpenRequest()
-    {
-        // Use the latest fetched document status when initializing the modal review step.
-        if (CanRequestTransactionalId)
-            requestModal.Show(HasCacDocument, SavedLicenseUrl is not null, requiresLicense, HasApprovedTransactionalId);
-    }
-
-    private static string AuthorizationTemplateUrl(string network) =>
-        $"/documents/sender-id-authorization/{AuthorizationTemplateFileName(network)}";
-
-    private static string AuthorizationTemplateFileName(string network) => network.ToLowerInvariant() switch
-    {
-        "mtn" => "MTN-Authorization-Letter.docx",
-        "airtel" => "Airtel-Authorization-Letter.docx",
-        "glo" => "Glo-Authorization-Letter.docx",
-        "9mobile" => "9mobile-Authorization-Letter.docx",
-        _ => throw new ArgumentOutOfRangeException(nameof(network), network, "Unknown network")
-    };
-
-    private static string GetFileName(string file) => Uri.TryCreate(file, UriKind.Absolute, out var uri)
-        ? Uri.UnescapeDataString(Path.GetFileName(uri.LocalPath))
-        : Path.GetFileName(file);
-
     private async Task HandleDelete(SenderIdResponse item)
     {
         if (!await alert.Confirm($"Are you sure you want to delete [{item.SenderID}]?", "Delete Sender ID"))
@@ -448,5 +317,57 @@
         }
         catch (ApiException ex) { await alert.Error(ex.FriendlyErrorMessage); }
         catch (Exception ex) { await alert.Error($"An error occurred while deleting the sender ID. {ex.Message}"); }
+    }
+
+    private void OpenRequest()
+    {
+        // Use the latest fetched document status when initializing the modal review step.
+        if (CanRequestTransactionalId)
+            requestModal.Show(HasCacDocument, !string.IsNullOrWhiteSpace(kycDocuments?.License?.Value), requiresLicense, HasApprovedTransactionalId);
+    }
+
+    private void ApplyFilters()
+    {
+        IEnumerable<SenderIdResponse> filtered = Items;
+        if (!string.IsNullOrWhiteSpace(searchStatus))
+            filtered = filtered.Where(x => string.Equals(x.Status, searchStatus, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+            filtered = filtered.Where(x => x.SenderID?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false);
+        filteredItems = filtered.ToList();
+    }
+
+    private Task OnStatusChanged()
+    {
+        ApplyFilters();
+        return Task.CompletedTask;
+    }
+
+    private Task SelectCacFile(InputFileChangeEventArgs args) =>
+        SelectBusinessDocument(args, file => cacFile = file, "CAC document");
+
+    private Task SelectLicenseFile(InputFileChangeEventArgs args) =>
+        SelectBusinessDocument(args, file => licenseFile = file, "Operating licence");
+
+    private async Task SelectBusinessDocument(
+        InputFileChangeEventArgs args,
+        Action<IBrowserFile?> saveFile,
+        string description)
+    {
+        var file = args.File;
+        if (PdfFileValidation.GetErrorMessage(file, description) is { } error)
+        {
+            saveFile(null);
+            await alert.Error(error, "Invalid PDF");
+            return;
+        }
+
+        saveFile(file);
+    }
+
+    private enum DocumentUploadMode
+    {
+        None,
+        Cac,
+        License
     }
 }
