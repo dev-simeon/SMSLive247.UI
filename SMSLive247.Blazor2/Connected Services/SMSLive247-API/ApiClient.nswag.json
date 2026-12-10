@@ -1913,9 +1913,6 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "Registration"
-                ],
                 "properties": {
                   "Registration": {
                     "type": "string",
@@ -2925,6 +2922,21 @@
         "type": "object",
         "additionalProperties": false
       },
+      "KycDocumentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "value": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          }
+        }
+      },
       "GroupResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2995,12 +3007,10 @@
         "additionalProperties": false,
         "properties": {
           "registration": {
-            "type": "string",
-            "nullable": true
+            "$ref": "#/components/schemas/KycDocumentResponse"
           },
           "license": {
-            "type": "string",
-            "nullable": true
+            "$ref": "#/components/schemas/KycDocumentResponse"
           }
         }
       },

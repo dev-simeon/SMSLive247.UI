@@ -115,7 +115,16 @@
     private async Task HandleUpload()
     {
         if (selectedFile == null)
-            throw new SystemException("Please select a file first.");
+        {
+            await alert.Error("Please select a file first.", "File required");
+            return;
+        }
+
+        if (!ForCSV && isMergeMode && string.IsNullOrWhiteSpace(mergeFileId))
+        {
+            await alert.Error("Please select an existing file to merge into.", "File required");
+            return;
+        }
 
         try
         {
@@ -123,13 +132,12 @@
             StateHasChanged();
 
             var countryCode = State.Account.CountryCode;
-            var file = new FileParameter(selectedFile, newFileName);
+            // Keep the original extension because the upload API validates the multipart filename.
+            var uploadFileName = $"{Path.GetFileNameWithoutExtension(newFileName.Trim())}{Path.GetExtension(selectedFile.Name)}";
+            var file = new FileParameter(selectedFile, uploadFileName);
 
             if (!ForCSV && isMergeMode)
             {
-                if (string.IsNullOrWhiteSpace(mergeFileId))
-                    throw new SystemException("Please select an existing file to merge into.");
-
                 var response = await apiClient.BatchFileUpdateAsync(mergeFileId, countryCode, file);
                 await alert.Success("File merged successfully.");
                 await OnCompleted.InvokeAsync();
@@ -143,9 +151,9 @@
                 isVisible = false;
             }
         }
-        catch (SystemException ex)
+        catch (ApiException ex)
         {
-            await alert.Error(ex.Message, "Validation Error");
+            await alert.Error(ex.FriendlyErrorMessage, "Upload Failed");
         }
         catch (Exception ex)
         {

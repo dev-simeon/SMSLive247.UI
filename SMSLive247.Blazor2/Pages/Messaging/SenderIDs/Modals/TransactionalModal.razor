@@ -2,7 +2,7 @@
 
 <SenderIdWizardModal @key="currentStep"
                      Title="Request Sender ID"
-                     Size="Modal.ModalSize.Large"
+                     Size="Modal.ModalSize.Medium"
                      Description="@(currentStep == 1 ? "This is the name your recipients will see · 3–11 characters." : string.Empty)"
                      Steps="wizardSteps"
                      CurrentStep="currentStep"
@@ -128,7 +128,7 @@
 @code {
     private const long MaxFileBytes = 15 * 1024 * 1024;
     private readonly string[] wizardSteps = ["Sender ID", "Documents", "Review"];
-    private readonly Dictionary<string, IBrowserFile> authorizationFiles = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (string Name, byte[] Content)> authorizationFiles = new(StringComparer.OrdinalIgnoreCase);
     private static readonly (string Key, string Label)[] Networks = [("mtn", "MTN"), ("airtel", "Airtel"), ("glo", "Glo"), ("9mobile", "9mobile")];
     private bool isVisible;
     private bool isSubmitting;
@@ -199,7 +199,8 @@
 
     private void ValidateSenderId(FocusEventArgs _) => showValidation = true;
 
-    private IBrowserFile? GetAuthorizationFile(string network) => authorizationFiles.GetValueOrDefault(network);
+    private (string Name, byte[] Content)? GetAuthorizationFile(string network) =>
+        authorizationFiles.TryGetValue(network, out var file) ? file : null;
 
     private async Task SelectAuthorizationFile(string network, InputFileChangeEventArgs args)
     {
@@ -210,7 +211,17 @@
             await alert.Error("Select a PDF file that is 15 MB or smaller.", "Valid PDF required");
             return;
         }
-        authorizationFiles[network] = file;
+        try
+        {
+            // The wizard removes its file input when moving to Review, so snapshot the file while the input is still mounted.
+            using var content = await ToMemoryStream(file);
+            authorizationFiles[network] = (file.Name, content.ToArray());
+        }
+        catch (Exception ex)
+        {
+            authorizationFiles.Remove(network);
+            await alert.Error($"The authorization letter could not be read. {ex.Message}", "Unable to read file");
+        }
     }
 
     private static bool IsPdf(IBrowserFile file) => Path.GetExtension(file.Name).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
@@ -255,7 +266,7 @@
             foreach (var network in Networks)
             {
                 var file = authorizationFiles[network.Key];
-                streams.Add(await ToMemoryStream(file));
+                streams.Add(new MemoryStream(file.Content));
                 files.Add(new FileParameter(streams[^1], $"Authorization_Letter_{network.Label}_{Path.GetFileName(file.Name)}", "application/pdf"));
             }
             await apiClient.SenderIdRequestCorporateAsync(senderId.Trim(), files);
