@@ -53,10 +53,19 @@
     }
     else if (currentStep == 2)
     {
-        <section class="mt-4 space-y-4" aria-label="Upload authorization letters">
+        <section class="mt-4 space-y-4" aria-label="Upload request documents">
             <div>
-                <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">Authorization letters <span class="text-red-500">*</span></h3>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Upload each completed network letter as its own PDF (15 MB max per file).</p>
+                <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">Business and network documents</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Upload the CAC for this sender ID and a completed authorization letter for each network.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                <label for="transactional-request-cac" class="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-100">Certificate of Incorporation (CAC) <span class="text-red-500">*</span></label>
+                <InputFile id="transactional-request-cac" accept=".pdf,application/pdf" aria-label="Upload CAC PDF for this sender ID" OnChange="SelectCacFile" class="peer sr-only" />
+                <label for="transactional-request-cac" class="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-700 transition hover:border-brand-500 hover:bg-blue-50 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800">
+                    <span class="min-w-0 truncate">@(cacDocument?.Name ?? "Choose CAC PDF")</span>
+                    <span class="shrink-0 font-semibold text-brand-600 dark:text-blue-400">@(cacDocument is null ? "Browse" : "Replace")</span>
+                </label>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">PDF only, up to 15 MB. This CAC will be attached to this sender ID request.</p>
             </div>
             <Notice Variant="Notice.NoticeVariant.Info" CssClass="!my-0">
                 Use the matching letter for each network. Each PDF must be on your organization’s letterhead, signed and stamped.
@@ -94,18 +103,11 @@
                             <dt class="font-medium text-slate-500 dark:text-slate-400">Sender ID</dt>
                             <dd class="mt-1 break-words text-slate-900 dark:text-slate-100" title="@senderId.Trim()">@senderId.Trim()</dd>
                         </div>
-                        <div class="min-w-0">
-                            <dt class="font-medium text-slate-500 dark:text-slate-400">Certificate of Incorporation</dt>
-                            <dd class="mt-1 break-all text-slate-800 dark:text-slate-200">@(hasCacDocument ? "Uploaded and available" : "Missing")</dd>
-                        </div>
-                        @if (requiresLicense)
-                        {
-                            <div class="min-w-0">
-                                <dt class="font-medium text-slate-500 dark:text-slate-400">Operating licence</dt>
-                                <dd class="mt-1 break-all text-slate-800 dark:text-slate-200">@(hasLicenseDocument ? "Uploaded and available" : "Missing")</dd>
-                            </div>
-                        }
                     </dl>
+                    <div class="mt-4">
+                        <h4 class="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">CAC document</h4>
+                        <p class="break-all text-sm text-slate-600 dark:text-slate-300">@(cacDocument?.Name ?? "Not uploaded")</p>
+                    </div>
                 </section>
                 <section aria-label="Authorization letters">
                     <h4 class="mb-2 text-base font-semibold text-slate-700 dark:text-slate-200">Authorization letters <span class="font-normal text-slate-500 dark:text-slate-400">(4 files)</span></h4>
@@ -137,10 +139,7 @@
 
     [Parameter] public EventCallback OnCompleted { get; set; }
 
-    private bool hasCacDocument;
-    private bool hasLicenseDocument;
-    private bool requiresLicense;
-    private bool hasApprovedTransactionalId;
+    private (string Name, byte[] Content)? cacDocument;
 
     private bool SenderIdIsValid
     {
@@ -166,8 +165,7 @@
         }
     }
 
-    private bool DocumentsValid => authorizationFiles.Count == Networks.Length
-        && (hasApprovedTransactionalId || (hasCacDocument && (!requiresLicense || hasLicenseDocument)));
+    private bool DocumentsValid => cacDocument is not null && authorizationFiles.Count == Networks.Length;
 
     private bool CanContinue => !isSubmitting && (currentStep switch
     {
@@ -176,13 +174,8 @@
         _ => true
     });
 
-    public void Show(bool hasCacDocument, bool hasLicenseDocument, bool requiresLicense, bool hasApprovedTransactionalId)
+    public void Show()
     {
-        // Capture the current KYC status so the review step does not depend on a later parent render.
-        this.hasCacDocument = hasCacDocument;
-        this.hasLicenseDocument = hasLicenseDocument;
-        this.requiresLicense = requiresLicense;
-        this.hasApprovedTransactionalId = hasApprovedTransactionalId;
         Reset();
         isVisible = true;
         StateHasChanged();
@@ -193,6 +186,7 @@
         currentStep = 1;
         senderId = string.Empty;
         showValidation = false;
+        cacDocument = null;
         authorizationFiles.Clear();
     }
 
@@ -200,6 +194,29 @@
 
     private (string Name, byte[] Content)? GetAuthorizationFile(string network) =>
         authorizationFiles.TryGetValue(network, out var file) ? file : null;
+
+    private async Task SelectCacFile(InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+        if (PdfFileValidation.GetErrorMessage(file, "CAC document") is { } error)
+        {
+            cacDocument = null;
+            await alert.Error(error, "Invalid PDF");
+            return;
+        }
+
+        try
+        {
+            // Snapshot file bytes before the wizard changes steps and unmounts the browser file input.
+            using var content = await ToMemoryStream(file);
+            cacDocument = (file.Name, content.ToArray());
+        }
+        catch (Exception ex)
+        {
+            cacDocument = null;
+            await alert.Error($"The CAC document could not be read. {ex.Message}", "Unable to read file");
+        }
+    }
 
     private async Task SelectAuthorizationFile(string network, InputFileChangeEventArgs args)
     {
@@ -212,7 +229,7 @@
         }
         try
         {
-            // The wizard removes its file input when moving to Review, so snapshot the file while the input is still mounted.
+            // Snapshot file bytes before the wizard changes steps and unmounts the browser file input.
             using var content = await ToMemoryStream(file);
             authorizationFiles[network] = (file.Name, content.ToArray());
         }
@@ -232,7 +249,7 @@
         }
         if (currentStep == 2 && !DocumentsValid)
         {
-            await alert.Error("Upload the required business documents and all four authorization letters before continuing.", "Documents required");
+            await alert.Error("Upload the CAC and all four authorization letters before continuing.", "Documents required");
             return;
         }
         if (currentStep < 3)
@@ -259,7 +276,11 @@
             isSubmitting = true;
             var files = new List<FileParameter>();
 
-            // KYC files are uploaded separately; this endpoint receives only the carrier letters.
+            var cacStream = new MemoryStream(cacDocument!.Value.Content);
+            streams.Add(cacStream);
+            files.Add(new FileParameter(cacStream, $"CAC_{Path.GetFileName(cacDocument.Value.Name)}", "application/pdf"));
+
+            // Send the CAC and network letters together so each request owns its submitted documents.
             foreach (var network in Networks)
             {
                 var file = authorizationFiles[network.Key];
