@@ -81,9 +81,25 @@ namespace SMSLive247.OpenApi
                     try
                     {
                         var error = JsonSerializer.Deserialize<ApiError>(Response);
+
+                        // Validation responses sometimes put the useful explanation in `errors`,
+                        // while the top-level message only says "Validation Failed".
+                        if (error is { Message: "Validation Failed", Errors: { Length: > 0 } })
+                        {
+                            var detail = error.Errors
+                                .Select(item => !string.IsNullOrWhiteSpace(item.Field)
+                                    && !string.Equals(item.Field, "unknown", StringComparison.OrdinalIgnoreCase)
+                                        ? item.Field
+                                        : item.Message)
+                                .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message));
+
+                            if (detail is not null)
+                                return detail;
+                        }
+
                         return error?.Message ?? Response;
                     }
-                    catch (Exception ex)
+                    catch (JsonException)
                     {
                         return Response;
                     }

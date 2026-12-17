@@ -10,9 +10,10 @@
                             Quantity/Credits
                         </label>
                         <div class="relative">
-                            <input type="number"
-                                   @bind="quantity" @bind:event="oninput"
-                                   min="500"
+                            <input type="text"
+                                   inputmode="numeric"
+                                   pattern="[0-9]*"
+                                   @bind="quantityInput" @bind:event="oninput"
                                    class="block w-full rounded-lg border-0 py-3 pr-16 pl-4 font-mono text-slate-900 ring-1 ring-slate-300 outline-none ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:ring-inset sm:text-sm dark:bg-gray-900 dark:text-slate-200 dark:ring-slate-700"
                                    placeholder="e.g. 10000" />
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
@@ -21,6 +22,9 @@
                                 </span>
                             </div>
                         </div>
+                        <p class="mt-2 text-xs leading-5 font-semibold text-slate-500 dark:text-slate-400">
+                            Minimum purchase total is ₦2,500. This minimum applies to the total amount, not the credit quantity.
+                        </p>
                     </div>
 
                     <div class="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-gray-900">
@@ -42,7 +46,7 @@
 
                     <div class="flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 p-3 text-sm font-normal text-blue-700 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">
                         <Icon Style="Icon.IconStyle.Info" CssClass="shrink-0 text-base" />
-                        <p class="m-0 leading-5">Transaction charges would be added at checkout.</p>
+                        <p class="m-0 leading-5">Transaction charges are added at checkout.</p>
                     </div>
 
                     <button @onclick="ProceedToPayment" disabled="@isBusy"
@@ -107,7 +111,9 @@
 <PurchaseModal @ref="purchaseModal" OnCompleted="StateHasChanged" />
 
 @code {
-    private long quantity = 10000;
+    // Keep the raw input as text so clearing or editing digits doesn't get reset by numeric binding.
+    private string quantityInput = "10000";
+    private long quantity => long.TryParse(quantityInput, out var value) ? value : 0;
     private bool isBusy;
     private List<PriceSlotResponse> pricingTiers = [];
     private PurchaseModal? purchaseModal;
@@ -149,16 +155,16 @@
         if (isBusy)
             return;
 
-        if (quantity < 500)
+        if (!long.TryParse(quantityInput, out var requestedQuantity) || requestedQuantity < 500)
         {
-            await alert.Error("Minimum SMS credit quantity to purchase is 500.");
+            await alert.Error("Enter a valid SMS credit quantity of at least 500.");
             return;
         }
 
         try
         {
             isBusy = true;
-            var response = await apiClient.PriceCalculateAsync(quantity, null, null, "");
+            var response = await apiClient.PriceCalculateAsync(requestedQuantity, null, null, "");
             purchaseModal?.Show(response.Result);
         }
         catch (ApiException ex)

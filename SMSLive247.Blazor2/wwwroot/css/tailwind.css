@@ -2863,8 +2863,14 @@
     .xl\:col-span-2 {
       grid-column: span 2 / span 2;
     }
+    .xl\:col-span-3 {
+      grid-column: span 3 / span 3;
+    }
     .xl\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .xl\:grid-cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
   .dark\:block:where(.dark, .dark *) {

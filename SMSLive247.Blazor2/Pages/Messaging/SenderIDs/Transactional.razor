@@ -2,50 +2,14 @@
 
 <p class="mb-5 text-slate-500 dark:text-slate-400">Transactional sender IDs are for expected service messages linked to a customer action, such as OTPs, receipts, account alerts, appointment updates and delivery notifications. Do not use them for promotions, offers or marketing. Network whitelisting, approval and coverage depend on the operators.</p>
 
-<section class="min-w-0">
-    <PageBody>
-        <HeaderLeft>
-            <SearchBox @bind-SearchTerm="searchQuery" OnSearch="ApplyFilters" InstantSearch="true">
-                <FormSelect TValue="string" @bind-Value="searchStatus" @bind-Value:after="OnStatusChanged" IsEmbedded="true">
-                    <option value="">All Statuses</option>
-                    <option value="APPROVED">Approved</option>
-                    <option value="PENDING">Pending</option>
-                    <option value="REJECTED">Rejected</option>
-                </FormSelect>
-            </SearchBox>
-        </HeaderLeft>
-        <HeaderRight>
-            <Button Icon="Icon.IconStyle.PlusCircle" Text="Request Sender ID" IsDisabled="@isBusy" OnClick="OpenRequest" />
-        </HeaderRight>
-        <ChildContent>
-            <Table Items="filteredItems" EmptyMessage="No transactional sender ID requests found">
-                <Columns>
-                    <Column Header="Sender ID">@context.SenderID</Column>
-                    <Column Header="Documents">
-                        @if (context.Files is { Count: > 0 })
-                        {
-                            <span class="text-sm text-slate-600 dark:text-slate-300">@context.Files.Count files</span>
-                        }
-                        else
-                        {
-                            <span class="text-sm text-slate-400">None</span>
-                        }
-                    </Column>
-                    <Column Header="Status"><Badge Variant="Badge.StatusVariant.SenderIdRequest" Value="@(context.Status ?? "rejected")" /></Column>
-                    <Column Header="Date Requested"><FormatDate DateTime="@context.DateRequested"></FormatDate></Column>
-                    <Column><Actions OnView="() => ShowDetails(context)" OnDelete="() => HandleDelete(context)" /></Column>
-                </Columns>
-            </Table>
-        </ChildContent>
-    </PageBody>
-
-    <div class="mt-6">
+<section class="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-5">
+    <div class="min-w-0 xl:col-span-2">
         <Card>
             <div class="mb-4">
                 <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Authorization letter templates</h2>
                 <p class="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">Download the matching template, complete it on your organization’s letterhead, sign and stamp it, then upload it as a PDF with the request.</p>
             </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <a href="/documents/sender-id-authorization/MTN-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 hover:no-underline dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                     <span class="flex min-w-0 items-center gap-2"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">MTN template</span></span><Icon Style="Icon.IconStyle.Download" CssClass="shrink-0 text-brand-600 dark:text-blue-400" />
                 </a>
@@ -60,6 +24,38 @@
                 </a>
             </div>
         </Card>
+    </div>
+
+    <div class="min-w-0 xl:col-span-3">
+        <PageBody>
+            <HeaderLeft>
+                <SearchBox @bind-SearchTerm="searchQuery" OnSearch="ApplyFilters" InstantSearch="true">
+                    <FormSelect TValue="string" @bind-Value="searchStatus" @bind-Value:after="OnStatusChanged" IsEmbedded="true">
+                        <option value="">All Statuses</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="REJECTED">Rejected</option>
+                    </FormSelect>
+                </SearchBox>
+            </HeaderLeft>
+            <HeaderRight>
+                <Button Icon="Icon.IconStyle.PlusCircle" Text="Request Sender ID" IsDisabled="@isBusy" OnClick="OpenRequest" />
+            </HeaderRight>
+            <ChildContent>
+                <Table Items="filteredItems" EmptyMessage="No transactional sender ID requests found" AllowSelect="false">
+                    <Columns>
+                        <Column Header="Sender ID">
+                            <button type="button" class="font-medium text-brand-600 hover:underline dark:text-blue-400" @onclick="() => ShowDetails(context)">
+                                @context.SenderID
+                            </button>
+                        </Column>
+                        <Column Header="Status"><Badge Variant="Badge.StatusVariant.SenderIdRequest" Value="@(context.Status ?? "rejected")" /></Column>
+                        <Column Header="Date Requested"><FormatDate DateTime="@context.DateRequested"></FormatDate></Column>
+                        <Column><Actions OnDelete="() => HandleDelete(context)" /></Column>
+                    </Columns>
+                </Table>
+            </ChildContent>
+        </PageBody>
     </div>
 </section>
 
