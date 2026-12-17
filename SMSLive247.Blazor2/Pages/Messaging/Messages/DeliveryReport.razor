@@ -73,7 +73,7 @@
                     </span>
                     <div class="flex min-w-0 flex-col justify-center">
                         <p class="leading-none font-bold tracking-widest text-[10px] text-slate-400 uppercase">Message Parts</p>
-                        <p class="mt-1.5 truncate text-sm leading-none font-bold text-slate-700">@batch.MessageParts</p>
+                        <p class="mt-1.5 truncate text-sm leading-none font-bold text-slate-700">@MessageParts</p>
                     </div>
                 </div>
             </div>
@@ -263,6 +263,10 @@
     private bool isLoading = true;
     private string? errorMessage;
     private string searchQuery = "";
+    // Match Compose Simple's GSM-aware part count using the saved message text.
+    private int MessageParts => batch?.MessageText is { Length: > 0 } text
+        ? ComposeExtensions.GetMessageParts(text.GetValidGsmTextLength())
+        : batch?.MessageParts ?? 0;
 
     public class RecipientRow
     {

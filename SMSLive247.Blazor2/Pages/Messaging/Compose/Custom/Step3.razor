@@ -3,7 +3,7 @@
     <Card HeaderText="Step 3 of 3: Compose Message">
         <HeaderRight>
             <button type="button" @onclick="() => CurrentStepChanged.InvokeAsync(2)"
-                class="text-sm font-med0ium text-slate-500 hover:text-brand-500 hover:underline">
+                class="text-sm font-medium text-slate-500 hover:text-brand-500 hover:underline">
                 &larr; Back to Phone Column
             </button>
         </HeaderRight>
@@ -29,6 +29,11 @@
 
                 <!-- Full-width Message Template Editor -->
                 <div class="w-full">
+                    <div class="mb-2 flex justify-end">
+                        <span class="rounded bg-brand-50 px-2.5 py-1 text-xs text-slate-500">
+                            @Model.MessageText.CountSmsMessages(5)
+                        </span>
+                    </div>
                     <ContentEditor
                         @ref="contentEditor" 
                         @bind-Value="Model.MessageText" 
