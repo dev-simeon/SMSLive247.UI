@@ -1,184 +1,107 @@
 @using SMSLive247.Blazor.Pages.Messaging.SenderIDs.Modals
 
-<p class="mb-5 text-slate-500 dark:text-slate-400">Transactional sender IDs are for expected service messages linked to a customer action, such as OTPs, receipts, account alerts, appointment updates and delivery notifications. Do not use them for promotions, offers or marketing. Network whitelisting, approval and coverage depend on the operators.</p>
+<p class="mb-5 text-slate-500 dark:text-slate-400">Transactional sender IDs are for service messages connected to a customer action, such as OTPs, receipts, account alerts and delivery notifications. Do not use them for promotions or marketing.</p>
 
-<section class="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-5">
-    <div class="min-w-0 xl:col-span-2">
-        <Card>
-            <div class="mb-4">
-                <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Authorization letter templates</h2>
-                <p class="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">Download the matching template, complete it on your organization’s letterhead, sign and stamp it, then upload it as a PDF with the request.</p>
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <a href="/documents/sender-id-authorization/MTN-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 hover:no-underline dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                    <span class="flex min-w-0 items-center gap-2"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">MTN template</span></span><Icon Style="Icon.IconStyle.Download" CssClass="shrink-0 text-brand-600 dark:text-blue-400" />
-                </a>
-                <a href="/documents/sender-id-authorization/Airtel-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 hover:no-underline dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                    <span class="flex min-w-0 items-center gap-2"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">Airtel template</span></span><Icon Style="Icon.IconStyle.Download" CssClass="shrink-0 text-brand-600 dark:text-blue-400" />
-                </a>
-                <a href="/documents/sender-id-authorization/Glo-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 hover:no-underline dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                    <span class="flex min-w-0 items-center gap-2"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">Glo template</span></span><Icon Style="Icon.IconStyle.Download" CssClass="shrink-0 text-brand-600 dark:text-blue-400" />
-                </a>
-                <a href="/documents/sender-id-authorization/9mobile-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 hover:no-underline dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                    <span class="flex min-w-0 items-center gap-2"><Icon Style="Icon.IconStyle.FileText" /><span class="truncate">9mobile template</span></span><Icon Style="Icon.IconStyle.Download" CssClass="shrink-0 text-brand-600 dark:text-blue-400" />
-                </a>
-            </div>
-        </Card>
-    </div>
-
-    <div class="min-w-0 xl:col-span-3">
-        <PageBody>
-            <HeaderLeft>
-                <SearchBox @bind-SearchTerm="searchQuery" OnSearch="ApplyFilters" InstantSearch="true">
-                    <FormSelect TValue="string" @bind-Value="searchStatus" @bind-Value:after="OnStatusChanged" IsEmbedded="true">
-                        <option value="">All Statuses</option>
-                        <option value="APPROVED">Approved</option>
-                        <option value="PENDING">Pending</option>
-                        <option value="REJECTED">Rejected</option>
-                    </FormSelect>
-                </SearchBox>
-            </HeaderLeft>
-            <HeaderRight>
-                <Button Icon="Icon.IconStyle.PlusCircle" Text="Request Sender ID" IsDisabled="@isBusy" OnClick="OpenRequest" />
-            </HeaderRight>
-            <ChildContent>
-                <Table Items="filteredItems" EmptyMessage="No transactional sender ID requests found" AllowSelect="false">
-                    <Columns>
-                        <Column Header="Sender ID">
-                            <button type="button" class="font-medium text-brand-600 hover:underline dark:text-blue-400" @onclick="() => ShowDetails(context)">
-                                @context.SenderID
-                            </button>
-                        </Column>
-                        <Column Header="Status"><Badge Variant="Badge.StatusVariant.SenderIdRequest" Value="@(context.Status ?? "rejected")" /></Column>
-                        <Column Header="Date Requested"><FormatDate DateTime="@context.DateRequested"></FormatDate></Column>
-                        <Column><Actions OnDelete="() => HandleDelete(context)" /></Column>
-                    </Columns>
-                </Table>
-            </ChildContent>
-        </PageBody>
-    </div>
-</section>
-
-<TransactionalModal @ref="requestModal" OnCompleted="OnRefresh" />
-
-<Modal Title="Sender ID request details" Size="Modal.ModalSize.Medium" @bind-IsVisible="isDetailsVisible">
-    <Body>
-    @if (selectedRequest is not null)
-    {
-        <div class="space-y-5">
-            <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Sender ID</dt>
-                    <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">@selectedRequest.SenderID</dd>
-                </div>
-                <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Status</dt>
-                    <dd class="mt-1"><Badge Variant="Badge.StatusVariant.SenderIdRequest" Value="@(selectedRequest.Status ?? "rejected")" /></dd>
-                </div>
-                <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Date requested</dt>
-                    <dd class="mt-1 text-sm text-slate-700 dark:text-slate-200"><FormatDate DateTime="@selectedRequest.DateRequested"></FormatDate></dd>
-                </div>
-            </dl>
-
-            @if (!string.IsNullOrWhiteSpace(selectedRequest.Remarks))
-            {
-                <Notice Variant="Notice.NoticeVariant.Info" Title="Review notes">@selectedRequest.Remarks</Notice>
-            }
-
+@if (selectedCompany is null)
+{
+    <section class="space-y-5" aria-labelledby="company-list-title">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <h3 class="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-100">Documents submitted</h3>
-                @if (selectedRequest.Files is { Count: > 0 })
+                <h2 id="company-list-title" class="text-lg font-semibold text-slate-900 dark:text-slate-100">Registered companies</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Each folder is identified from its Certificate of Incorporation (CAC).</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">@companies.Count @(companies.Count == 1 ? "company" : "companies")</p>
+            </div>
+            <Button Icon="Icon.IconStyle.PlusCircle" Text="Upload KYC" OnClick="OpenKyc" />
+        </div>
+
+        <Loading BoolCheck="@(!isLoadingCompanies)" Message="Loading your companies…">
+        @if (companies.Count == 0)
+        {
+            <Card>
+                <div class="mx-auto flex max-w-lg flex-col items-center py-8 text-center">
+                    <span class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-brand-600 dark:bg-blue-950/40 dark:text-blue-300">
+                        <Icon Style="Icon.IconStyle.Verified" FontSize="28px" />
+                    </span>
+                    <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">Add your first company</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Upload the company’s CAC document and supporting KYC files to create its folder.</p>
+                    <Button CssClass="mt-5" Icon="Icon.IconStyle.PlusCircle" Text="Upload KYC" OnClick="OpenKyc" />
+                </div>
+            </Card>
+        }
+        else
+        {
+            <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach (var company in companies)
                 {
-                    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
-                        @foreach (var file in selectedRequest.Files.Where(file => !string.IsNullOrWhiteSpace(file)))
-                        {
-                            <li class="flex items-center justify-between gap-3 px-3 py-2.5">
-                                <span class="min-w-0 truncate text-sm text-slate-700 dark:text-slate-200">@GetDocumentLabel(file)</span>
-                                <a href="@file" target="_blank" rel="noopener noreferrer" class="shrink-0 text-sm font-medium text-brand-600 hover:underline dark:text-blue-400">View</a>
-                            </li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <p class="text-sm text-slate-500 dark:text-slate-400">No document links were returned for this request.</p>
+                    var requests = company.SenderIDs?.ToList() ?? [];
+                    var pendingCount = requests.Count(request => string.Equals(request.Status, "PENDING", StringComparison.OrdinalIgnoreCase));
+                    <article class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-brand-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-500">
+                        <button type="button" @onclick="() => OpenCompany(company)" class="group w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-600 dark:bg-blue-950/40 dark:text-blue-300">
+                                    <svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor" aria-hidden="true"><path d="M10 4H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H12l-2-2Z" /></svg>
+                                </span>
+                                <Icon Style="Icon.IconStyle.ChevronRight" CssClass="text-slate-400 transition group-hover:text-brand-600 dark:group-hover:text-blue-300" />
+                            </div>
+                            <h3 class="mt-4 truncate text-base font-semibold text-slate-900 dark:text-slate-100" title="@company.CorporateName">@company.CorporateName</h3>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">@(company.Files?.Count() ?? 0) KYC documents</p>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">@requests.Count sender IDs</span>
+                                @if (pendingCount > 0)
+                                {
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">@pendingCount pending</span>
+                                }
+                            </div>
+                        </button>
+                    </article>
                 }
             </div>
-        </div>
-    }
-    </Body>
-</Modal>
+        }
+        </Loading>
+    </section>
+}
+else
+{
+    <CompanyDetails Company="selectedCompany" OnBack="CloseCompany" OnRefresh="RefreshRequests" />
+}
+
+<CompanyKycModal @ref="companyKycModal" OnCompleted="RefreshCompanies" />
 
 @code {
-    [Parameter] public IReadOnlyList<SenderIdResponse> Items { get; set; } = Array.Empty<SenderIdResponse>();
-    [Parameter] public EventCallback OnRefresh { get; set; }
+    private List<CorporateResponse> companies = [];
+    private CorporateResponse? selectedCompany;
+    private CompanyKycModal companyKycModal = default!;
+    private bool isLoadingCompanies;
 
-    private string? searchStatus;
-    private string? searchQuery;
-    private List<SenderIdResponse> filteredItems = [];
-    private TransactionalModal requestModal = new();
-    private SenderIdResponse? selectedRequest;
-    private bool isDetailsVisible;
-    private bool isBusy;
+    protected override async Task OnInitializedAsync() => await LoadCompanies();
 
-    protected override void OnParametersSet() => ApplyFilters();
-
-    private void OpenRequest()
+    private async Task LoadCompanies()
     {
-        if (!isBusy)
-            requestModal.Show();
-    }
-
-    private void ShowDetails(SenderIdResponse request)
-    {
-        selectedRequest = request;
-        isDetailsVisible = true;
-    }
-
-    private static string GetDocumentLabel(string file)
-    {
-        var name = Uri.TryCreate(file, UriKind.Absolute, out var uri)
-            ? Path.GetFileName(Uri.UnescapeDataString(uri.LocalPath))
-            : Path.GetFileName(file);
-
-        if (name.Contains("CAC", StringComparison.OrdinalIgnoreCase)) return "CAC document";
-        if (name.Contains("MTN", StringComparison.OrdinalIgnoreCase)) return "MTN authorization letter";
-        if (name.Contains("Airtel", StringComparison.OrdinalIgnoreCase)) return "Airtel authorization letter";
-        if (name.Contains("Glo", StringComparison.OrdinalIgnoreCase)) return "Glo authorization letter";
-        if (name.Contains("9mobile", StringComparison.OrdinalIgnoreCase)) return "9mobile authorization letter";
-        return string.IsNullOrWhiteSpace(name) ? "Request document" : name;
-    }
-
-    private async Task HandleDelete(SenderIdResponse item)
-    {
-        if (!await alert.Confirm($"Are you sure you want to delete [{item.SenderID}]?", "Delete Sender ID"))
-            return;
         try
         {
-            isBusy = true;
-            await apiClient.SenderIdDeleteAsync(item.SenderID);
-            await alert.Success("Sender ID deleted successfully.", "Deleted");
-            await OnRefresh.InvokeAsync();
+            isLoadingCompanies = true;
+            var response = await apiClient.CorpSenderIdListAsync(1, 500);
+            companies = response.Result?.ToList() ?? [];
         }
-        catch (ApiException ex) { await alert.Error(ex.FriendlyErrorMessage); }
-        catch (Exception ex) { await alert.Error($"An error occurred while deleting the sender ID. {ex.Message}"); }
-        finally { isBusy = false; }
+        catch (ApiException ex) { await alert.Error(ex.FriendlyErrorMessage, "Unable to load companies"); }
+        catch (Exception ex) { await alert.Error($"Company documents could not be loaded. {ex.Message}", "Unable to load companies"); }
+        finally { isLoadingCompanies = false; }
     }
 
-    private void ApplyFilters()
+    private void OpenCompany(CorporateResponse company) => selectedCompany = company;
+    private void CloseCompany() => selectedCompany = null;
+    private void OpenKyc() => companyKycModal.Show();
+
+    private async Task RefreshRequests()
     {
-        IEnumerable<SenderIdResponse> filtered = Items;
-        if (!string.IsNullOrWhiteSpace(searchStatus))
-            filtered = filtered.Where(item => string.Equals(item.Status, searchStatus, StringComparison.OrdinalIgnoreCase));
-        if (!string.IsNullOrWhiteSpace(searchQuery))
-            filtered = filtered.Where(item => item.SenderID?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false);
-        filteredItems = filtered.ToList();
+        var companyName = selectedCompany?.CorporateName;
+        await LoadCompanies();
+        if (companyName is not null)
+            selectedCompany = companies.FirstOrDefault(company => string.Equals(company.CorporateName, companyName, StringComparison.OrdinalIgnoreCase));
     }
 
-    private Task OnStatusChanged()
+    private async Task RefreshCompanies()
     {
-        ApplyFilters();
-        return Task.CompletedTask;
+        await LoadCompanies();
     }
 }

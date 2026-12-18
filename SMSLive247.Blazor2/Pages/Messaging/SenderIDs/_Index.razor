@@ -11,15 +11,28 @@
     <TabPage Title="Promotional" Icon="Icon.IconStyle.Campaign">
         <Promotional Items="promotional" OnRefresh="FetchData" />
     </TabPage>
-    <TabPage Title="Transactional" Icon="Icon.IconStyle.Verified">
-        <Transactional Items="transactional" OnRefresh="FetchData" />
-    </TabPage>
+    @if (ShowTransactionalTab)
+    {
+        <TabPage Title="Transactional" Icon="Icon.IconStyle.Verified">
+            <Transactional />
+        </TabPage>
+    }
 </Tabs>
 
 @code {
-    private List<SenderIdResponse> promotional = [];
-    private List<SenderIdResponse> transactional = [];
+    private static bool ShowTransactionalTab
+    {
+        get
+        {
+#if DEBUG
+            return true;
+#else
+            return false;
+#endif
+        }
+    }
 
+    private List<SenderIdResponse> promotional = [];
     protected override async Task OnInitializedAsync() => await FetchData();
 
     private async Task FetchData()
@@ -28,11 +41,7 @@
         {
             var response = await apiClient.SenderIdListAsync(1, 500);
             var senderIds = response.Result?.ToList() ?? [];
-
-            transactional = senderIds.Where(x => IsTransactional(x)).ToList();
             promotional = senderIds.Where(x => !IsTransactional(x)).ToList();
-
-
         }
         catch (ApiException ex)
         {

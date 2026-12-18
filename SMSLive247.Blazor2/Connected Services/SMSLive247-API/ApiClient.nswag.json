@@ -1739,6 +1739,36 @@
         }
       }
     },
+    "/api/v5/sender-ids/{senderId}": {
+      "delete": {
+        "tags": [
+          "Sender ID"
+        ],
+        "operationId": "SenderIdDelete",
+        "parameters": [
+          {
+            "name": "senderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenderIdResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v5/sender-ids": {
       "get": {
         "tags": [
@@ -1821,29 +1851,62 @@
         }
       }
     },
-    "/api/v5/sender-ids/{senderId}": {
+    "/api/v5/sender-ids/corporate": {
+      "get": {
+        "tags": [
+          "Sender ID"
+        ],
+        "operationId": "CorpSenderIdList",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 1000.0,
+              "minimum": 1.0
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 500.0,
+              "minimum": 5.0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CorporateResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "Sender ID"
         ],
-        "operationId": "SenderIdRequestCorporate",
-        "parameters": [
-          {
-            "name": "senderId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "operationId": "CorpSenderIdKycUpload",
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "files": {
+                  "uploads": {
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -1853,7 +1916,7 @@
                 }
               },
               "encoding": {
-                "files": {
+                "uploads": {
                   "style": "form"
                 }
               }
@@ -1866,19 +1929,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SenderIdResponse"
+                  "$ref": "#/components/schemas/CorporateResponse"
                 }
               }
             }
           }
         }
-      },
-      "delete": {
+      }
+    },
+    "/api/v5/sender-ids/corporate/{companyName}/{senderId}": {
+      "post": {
         "tags": [
           "Sender ID"
         ],
-        "operationId": "SenderIdDelete",
+        "operationId": "CorpSenderIdRequest",
         "parameters": [
+          {
+            "name": "companyName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "senderId",
             "in": "path",
@@ -1888,47 +1961,23 @@
             }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SenderIdResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/sender-ids/kyc": {
-      "post": {
-        "tags": [
-          "Sender ID"
-        ],
-        "operationId": "KycUpload",
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "Registration": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "License": {
-                    "type": "string",
-                    "format": "binary"
+                  "uploads": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
                   }
                 }
               },
               "encoding": {
-                "Registration": {
-                  "style": "form"
-                },
-                "License": {
+                "uploads": {
                   "style": "form"
                 }
               }
@@ -1941,25 +1990,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KycUploadResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "Sender ID"
-        ],
-        "operationId": "KycFetch",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KycUploadResponse"
+                  "$ref": "#/components/schemas/CorporateResponse"
                 }
               }
             }
@@ -2777,6 +2808,21 @@
           }
         }
       },
+      "BlobResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "uri": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          }
+        }
+      },
       "ContactCreateRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -2866,6 +2912,30 @@
           }
         }
       },
+      "CorporateResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "corporateName": {
+            "type": "string",
+            "readOnly": true
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlobResponse"
+            }
+          },
+          "senderIDs": {
+            "type": "array",
+            "readOnly": true,
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/SenderIdResponse"
+            }
+          }
+        }
+      },
       "DedicatedAccountResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2921,21 +2991,6 @@
       "ETag": {
         "type": "object",
         "additionalProperties": false
-      },
-      "KycDocumentResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "type": "string",
-            "readOnly": true
-          },
-          "value": {
-            "type": "string",
-            "readOnly": true,
-            "nullable": true
-          }
-        }
       },
       "GroupResponse": {
         "type": "object",
@@ -2999,18 +3054,6 @@
           },
           "purchase": {
             "$ref": "#/components/schemas/PurchaseResponse"
-          }
-        }
-      },
-      "KycUploadResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "registration": {
-            "$ref": "#/components/schemas/KycDocumentResponse"
-          },
-          "license": {
-            "$ref": "#/components/schemas/KycDocumentResponse"
           }
         }
       },
@@ -3566,9 +3609,9 @@
           },
           "files": {
             "type": "array",
-            "readOnly": true,
+            "nullable": true,
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/BlobResponse"
             }
           }
         }

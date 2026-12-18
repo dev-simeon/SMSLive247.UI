@@ -30,14 +30,14 @@
         }
         else if (Multiline == 1)
         {
-            <input type="@inputType" placeholder="@PlaceHolder" value="@CurrentValueAsString" min="@Min" max="@Max"
-                   @oninput="OnInput" @onblur="OnBlur" @attributes="AdditionalAttributes"
+            <input type="@inputType" placeholder="@PlaceHolder" @bind="CurrentValueAsString" @bind:event="oninput" min="@Min" max="@Max"
+                   @onblur="OnBlur" @attributes="AdditionalAttributes"
                    class="py-2.5 @GetCssClass()" />
         }
         else
         {
-            <textarea rows="@Multiline" placeholder="@PlaceHolder" value="@CurrentValueAsString" min="@Min" max="@Max"
-                      @oninput="OnInput" @onblur="OnBlur" @attributes="AdditionalAttributes"
+            <textarea rows="@Multiline" placeholder="@PlaceHolder" @bind="CurrentValueAsString" @bind:event="oninput" min="@Min" max="@Max"
+                      @onblur="OnBlur" @attributes="AdditionalAttributes"
                       class="py-2.5 @GetCssClass()" />
         }
 
@@ -101,7 +101,6 @@
     public bool HasError { get; private set; }
     public string? ErrorMessage { get; private set; }
 
-    private bool hasBlurredOnce = false;
     private string inputType = "text";
     private ValidationMessageStore? messageStore;
 
@@ -149,16 +148,7 @@
 
     private async Task OnBlur(FocusEventArgs e)
     {
-        hasBlurredOnce = true;
         await ValidateAsync();
-    }
-
-    private async Task OnInput(ChangeEventArgs e)
-    {
-        CurrentValueAsString = e.Value?.ToString();
-
-        if (hasBlurredOnce)
-            await ValidateAsync();
     }
 
     private async Task ValidateAsync()

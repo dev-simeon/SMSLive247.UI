@@ -9,7 +9,7 @@
         <div class="flex flex-col gap-6 lg:col-span-2">
             <Step1 @bind-CurrentStep="currentStep" Model="@model" OnModelChanged="() => { }" /> <!-- STEP 1 OF 3: CHOOSE SHEET -->
             <Step2 @bind-CurrentStep="currentStep" Model="@model" OnModelChanged="() => { }" /> <!-- STEP 2 OF 3: SELECT PHONE COLUMN -->
-            <Step3 @bind-CurrentStep="currentStep" Model="@model" OnModelChanged="() => { }" /> <!-- STEP 3 OF 3: COMPOSE MESSAGE -->
+            <Step3 @bind-CurrentStep="currentStep" Model="@model" /> <!-- STEP 3 OF 3: COMPOSE MESSAGE -->
             <Step4 @bind-CurrentStep="currentStep" Model="@model" /> <!-- Borderless Preview Messages Card -->
         </div>
 

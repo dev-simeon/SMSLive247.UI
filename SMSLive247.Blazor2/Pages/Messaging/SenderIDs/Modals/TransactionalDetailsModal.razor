@@ -1,0 +1,53 @@
+@namespace SMSLive247.Blazor.Pages.Messaging.SenderIDs.Modals
+
+<Modal Title="Sender ID request details" Size="Modal.ModalSize.Medium" IsVisible="IsVisible" IsVisibleChanged="IsVisibleChanged">
+    <Body>
+        @if (Request is not null && Company is not null)
+        {
+            <div class="space-y-5">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Company: <span class="font-medium text-slate-800 dark:text-slate-200">@Company.CorporateName</span></p>
+                <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Sender ID</dt>
+                        <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">@Request.SenderID</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</dt>
+                        <dd class="mt-1"><Badge Variant="Badge.StatusVariant.SenderIdRequest" Value="@(Request.Status ?? "rejected")" /></dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Date requested</dt>
+                        <dd class="mt-1 text-sm text-slate-700 dark:text-slate-200"><FormatDate DateTime="@Request.DateRequested"></FormatDate></dd>
+                    </div>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Request.Remarks))
+                {
+                    <Notice Variant="Notice.NoticeVariant.Info" Title="Review notes">@Request.Remarks</Notice>
+                }
+                <div>
+                    <h3 class="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-100">Documents</h3>
+                    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+                        @foreach (var document in (Company.Files ?? Array.Empty<BlobResponse>()).Concat(Request.Files ?? Array.Empty<BlobResponse>()))
+                        {
+                            @if (!string.IsNullOrWhiteSpace(document.Uri))
+                            {
+                                <li class="flex items-center justify-between gap-3 px-3 py-2.5">
+                                    <span class="text-sm text-slate-700 dark:text-slate-200">@document.Name</span>
+                                    <a href="@document.Uri" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-brand-600 hover:underline dark:text-blue-400">View</a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </Body>
+</Modal>
+
+@code {
+    [Parameter] public CorporateResponse? Company { get; set; }
+    [Parameter] public SenderIdResponse? Request { get; set; }
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+
+}

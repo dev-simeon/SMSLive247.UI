@@ -101,11 +101,6 @@ window.ContentEditor = {
             dotNetHelper.invokeMethodAsync('OnContentChanged', rawText);
         });
 
-        el.addEventListener('keyup', function() {
-            var rawText = window.ContentEditor.getRawText(elementId);
-            dotNetHelper.invokeMethodAsync('OnContentChanged', rawText);
-        });
-        
         // Prevent enter from creating nested divs if possible, just insert BR
         el.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {

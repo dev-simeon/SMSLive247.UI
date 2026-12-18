@@ -1,0 +1,119 @@
+@namespace SMSLive247.Blazor.Pages.Messaging.SenderIDs.Modals
+
+<Modal Title="Upload KYC documents" Size="Modal.ModalSize.Medium" @bind-IsVisible="isVisible">
+    <Body>
+        <div class="space-y-4">
+            <p class="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                Select the company’s CAC, operating licence and any other supporting KYC documents.
+            </p>
+
+            <FormInput TValue="List<IBrowserFile>" Type="file" Label="Select KYC documents"
+                       HelpText="PDF files only, up to 15 MB each. You can select multiple files."
+                       Value="selectedFiles" ValueExpression="@(() => selectedFiles)"
+                       id="company-kyc-files" multiple accept=".pdf,application/pdf"
+                       OnFileChange="SelectFiles" />
+
+            @if (selectedFiles.Count > 0)
+            {
+                <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+                    @foreach (var file in selectedFiles)
+                    {
+                        <li @key="file" class="flex items-center justify-between gap-3 px-3 py-2.5">
+                            <span class="min-w-0 truncate text-sm text-slate-700 dark:text-slate-200" title="@file.Name">@file.Name</span>
+                            <button type="button" class="shrink-0 text-sm font-medium text-brand-600 hover:underline dark:text-blue-400" @onclick="() => RemoveFile(file)">Remove</button>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </Body>
+    <Footer>
+        <Button Text="Upload documents" Icon="Icon.IconStyle.FileText" IsBusy="@isUploading" IsDisabled="@(selectedFiles.Count == 0 || isUploading)" OnClick="Upload" />
+        <Button Text="Cancel" Style="ColorStyle.Secondary" IsDisabled="@isUploading" OnClick="Cancel" />
+    </Footer>
+</Modal>
+
+@code {
+    [Parameter] public EventCallback OnCompleted { get; set; }
+
+    private readonly List<IBrowserFile> selectedFiles = [];
+    private bool isVisible;
+    private bool isUploading;
+
+    public void Show()
+    {
+        selectedFiles.Clear();
+        isVisible = true;
+        StateHasChanged();
+    }
+
+    private Task Cancel(MouseEventArgs _)
+    {
+        if (!isUploading)
+            isVisible = false;
+        return Task.CompletedTask;
+    }
+
+    private async Task SelectFiles(InputFileChangeEventArgs args)
+    {
+        selectedFiles.Clear();
+        var files = args.GetMultipleFiles(int.MaxValue);
+        foreach (var file in files)
+        {
+            if (PdfFileValidation.GetErrorMessage(file, "KYC documents") is { } error)
+            {
+                await alert.Error(error, "Invalid PDF");
+                return;
+            }
+        }
+        selectedFiles.AddRange(files);
+    }
+
+    private void RemoveFile(IBrowserFile file) => selectedFiles.Remove(file);
+
+    private async Task Upload(MouseEventArgs _)
+    {
+        if (selectedFiles.Count == 0 || isUploading)
+            return;
+
+        var streams = new List<Stream>();
+        var uploaded = false;
+        try
+        {
+            isUploading = true;
+            var uploads = new List<FileParameter>();
+            foreach (var file in selectedFiles)
+            {
+                var stream = file.OpenReadStream(PdfFileValidation.MaxFileSize);
+                streams.Add(stream);
+                uploads.Add(new FileParameter(stream, file.Name, file.ContentType));
+            }
+
+            await apiClient.CorpSenderIdKycUploadAsync(uploads);
+            uploaded = true;
+        }
+        catch (ApiException ex)
+        {
+            await alert.Error(ex.FriendlyErrorMessage, "Unable to upload KYC documents");
+        }
+        catch (Exception ex)
+        {
+            await alert.Error($"The KYC documents could not be uploaded. {ex.Message}", "Unable to upload KYC documents");
+        }
+        finally
+        {
+            foreach (var stream in streams)
+                await stream.DisposeAsync();
+
+            isUploading = false;
+        }
+
+        if (!uploaded)
+            return;
+
+        selectedFiles.Clear();
+        isVisible = false;
+        await alert.Success("KYC documents uploaded");
+        await OnCompleted.InvokeAsync();
+    }
+}

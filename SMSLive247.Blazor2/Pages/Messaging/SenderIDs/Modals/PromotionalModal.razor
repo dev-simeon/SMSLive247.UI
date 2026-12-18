@@ -13,6 +13,7 @@
                 <FormInput Label="Sender ID"
                            LabelCssClass="text-sm font-medium text-slate-700 dark:text-slate-200"
                            PlaceHolder="Max 11 characters, no spaces"
+                           maxlength="11" autocomplete="off"
                            class="dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-400"
                            @bind-Value="request.SenderID"
                            Required="true" />
