@@ -36,7 +36,8 @@
                     </div>
                     <ContentEditor
                         @ref="contentEditor" 
-                        @bind-Value="Model.MessageText" />
+                        Value="Model.MessageText"
+                        ValueChanged="MessageChanged" />
                 </div>
             </div>
         </ChildContent>
@@ -48,7 +49,14 @@
     [Parameter, EditorRequired] public required int CurrentStep { get; set; }
     [Parameter, EditorRequired] public required ComposeTemplateModel Model { get; set; }
     [Parameter, EditorRequired] public required EventCallback<int> CurrentStepChanged { get; set; }
+    [Parameter] public EventCallback OnModelChanged { get; set; }
     private ContentEditor? contentEditor;
+
+    private async Task MessageChanged(string message)
+    {
+        Model.MessageText = message;
+        await OnModelChanged.InvokeAsync();
+    }
 
     private async Task AddPlaceholder(string fieldName)
     {
