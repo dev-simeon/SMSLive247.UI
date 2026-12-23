@@ -32,10 +32,13 @@
             <ChildContent>
                 <Table DataSource="ds">
                     <Columns>
+                        <Column Header="Code">
+                            <span class="font-mono">@context.PurchaseID</span>
+                        </Column>
                         <Column Header="Date Created">
                             <FormatDate DateTime="@context.DateCreated"></FormatDate>
                         </Column>
-                        <Column Header="Provider ID">
+                        <Column Header="Provider">
                             @context.ProviderID
                         </Column>
                         @if (isCashWallet)
@@ -60,9 +63,9 @@
                         <Column Header="Total Amount" Align="right">
                             <FormatNumber Currency="@context.TotalAmount"></FormatNumber>
                         </Column>
-                        <Column Header="Reference">
+                       @*  <Column Header="Reference">
                             <p class="font-mono">@context.Reference</p>
-                        </Column>
+                        </Column> *@
                         <Column Header="Status">
                             <Badge Value="@context.Status" Variant="Badge.StatusVariant.PurchaseStatus" />
                         </Column>

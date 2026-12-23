@@ -1822,7 +1822,7 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<SmsBatchResponse>> SmsBatchGetAsync(long batchId)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<SmsBatchResponse>> SmsBatchGetAsync(string batchId)
         {
             return SmsBatchGetAsync(batchId, System.Threading.CancellationToken.None);
         }
@@ -1830,7 +1830,7 @@ namespace SMSLive247.OpenApi
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SmsBatchResponse>> SmsBatchGetAsync(long batchId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SmsBatchResponse>> SmsBatchGetAsync(string batchId, System.Threading.CancellationToken cancellationToken)
         {
             if (batchId == null)
                 throw new System.ArgumentNullException("batchId");
@@ -1900,7 +1900,7 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse> SmsBatchDeleteAsync(long batchId)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse> SmsBatchDeleteAsync(string batchId)
         {
             return SmsBatchDeleteAsync(batchId, System.Threading.CancellationToken.None);
         }
@@ -1908,7 +1908,7 @@ namespace SMSLive247.OpenApi
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse> SmsBatchDeleteAsync(long batchId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse> SmsBatchDeleteAsync(string batchId, System.Threading.CancellationToken cancellationToken)
         {
             if (batchId == null)
                 throw new System.ArgumentNullException("batchId");
@@ -2046,7 +2046,7 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingAbortAsync(long batchId)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingAbortAsync(string batchId)
         {
             return SmsBatchPendingAbortAsync(batchId, System.Threading.CancellationToken.None);
         }
@@ -2054,7 +2054,7 @@ namespace SMSLive247.OpenApi
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingAbortAsync(long batchId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingAbortAsync(string batchId, System.Threading.CancellationToken cancellationToken)
         {
             if (batchId == null)
                 throw new System.ArgumentNullException("batchId");
@@ -2118,7 +2118,7 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingResumeAsync(long batchId)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingResumeAsync(string batchId)
         {
             return SmsBatchPendingResumeAsync(batchId, System.Threading.CancellationToken.None);
         }
@@ -2126,7 +2126,7 @@ namespace SMSLive247.OpenApi
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingResumeAsync(long batchId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse> SmsBatchPendingResumeAsync(string batchId, System.Threading.CancellationToken cancellationToken)
         {
             if (batchId == null)
                 throw new System.ArgumentNullException("batchId");
@@ -2191,7 +2191,7 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SmsMessageResponse>>> SmsBatchReportsListAsync(long batchId)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SmsMessageResponse>>> SmsBatchReportsListAsync(string batchId)
         {
             return SmsBatchReportsListAsync(batchId, System.Threading.CancellationToken.None);
         }
@@ -2199,7 +2199,7 @@ namespace SMSLive247.OpenApi
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SmsMessageResponse>>> SmsBatchReportsListAsync(long batchId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SmsMessageResponse>>> SmsBatchReportsListAsync(string batchId, System.Threading.CancellationToken cancellationToken)
         {
             if (batchId == null)
                 throw new System.ArgumentNullException("batchId");
@@ -3834,22 +3834,22 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<SenderIdResponse>> SenderIdDeleteAsync(string senderId)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<SenderNameResponse>> SenderNameDeleteAsync(string senderName)
         {
-            return SenderIdDeleteAsync(senderId, System.Threading.CancellationToken.None);
+            return SenderNameDeleteAsync(senderName, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SenderIdResponse>> SenderIdDeleteAsync(string senderId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SenderNameResponse>> SenderNameDeleteAsync(string senderName, System.Threading.CancellationToken cancellationToken)
         {
-            if (senderId == null)
-                throw new System.ArgumentNullException("senderId");
+            if (senderName == null)
+                throw new System.ArgumentNullException("senderName");
 
             var urlBuilder_ = new System.Text.StringBuilder();
-            urlBuilder_.Append("api/v5/sender-ids/{senderId}");
-            urlBuilder_.Replace("{senderId}", System.Uri.EscapeDataString(ConvertToString(senderId, System.Globalization.CultureInfo.InvariantCulture)));
+            urlBuilder_.Append("api/v5/sender-names/{senderName}");
+            urlBuilder_.Replace("{senderName}", System.Uri.EscapeDataString(ConvertToString(senderName, System.Globalization.CultureInfo.InvariantCulture)));
 
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -3883,12 +3883,12 @@ namespace SMSLive247.OpenApi
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<SenderIdResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<SenderNameResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
-                            return new SwaggerResponse<SenderIdResponse>(status_, headers_, objectResponse_.Object);
+                            return new SwaggerResponse<SenderNameResponse>(status_, headers_, objectResponse_.Object);
                         }
                         else
                         {
@@ -3912,18 +3912,18 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SenderIdResponse>>> SenderIdListAsync(int? pageNumber, int? pageSize)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SenderNameResponse>>> SenderNameListAsync(int? pageNumber, int? pageSize)
         {
-            return SenderIdListAsync(pageNumber, pageSize, System.Threading.CancellationToken.None);
+            return SenderNameListAsync(pageNumber, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SenderIdResponse>>> SenderIdListAsync(int? pageNumber, int? pageSize, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SenderNameResponse>>> SenderNameListAsync(int? pageNumber, int? pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var urlBuilder_ = new System.Text.StringBuilder();
-            urlBuilder_.Append("api/v5/sender-ids?");
+            urlBuilder_.Append("api/v5/sender-names?");
             if (pageNumber != null)
             {
                 urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber") + "=").Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append("&");
@@ -3966,12 +3966,12 @@ namespace SMSLive247.OpenApi
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<SenderIdResponse>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<SenderNameResponse>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
-                            return new SwaggerResponse<System.Collections.Generic.ICollection<SenderIdResponse>>(status_, headers_, objectResponse_.Object);
+                            return new SwaggerResponse<System.Collections.Generic.ICollection<SenderNameResponse>>(status_, headers_, objectResponse_.Object);
                         }
                         else
                         {
@@ -3995,18 +3995,18 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<SenderIdResponse>> SenderIdRequestAsync(SenderIdRequest body)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<SenderNameResponse>> SenderNameRequestAsync(SenderNameRequest body)
         {
-            return SenderIdRequestAsync(body, System.Threading.CancellationToken.None);
+            return SenderNameRequestAsync(body, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SenderIdResponse>> SenderIdRequestAsync(SenderIdRequest body, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SenderNameResponse>> SenderNameRequestAsync(SenderNameRequest body, System.Threading.CancellationToken cancellationToken)
         {
             var urlBuilder_ = new System.Text.StringBuilder();
-            urlBuilder_.Append("api/v5/sender-ids");
+            urlBuilder_.Append("api/v5/sender-names");
 
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -4044,12 +4044,12 @@ namespace SMSLive247.OpenApi
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<SenderIdResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<SenderNameResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
-                            return new SwaggerResponse<SenderIdResponse>(status_, headers_, objectResponse_.Object);
+                            return new SwaggerResponse<SenderNameResponse>(status_, headers_, objectResponse_.Object);
                         }
                         else
                         {
@@ -4073,18 +4073,18 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<CorporateResponse>>> CorpSenderIdListAsync(int? pageNumber, int? pageSize)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<CorporateResponse>>> CorporateListAsync(int? pageNumber, int? pageSize)
         {
-            return CorpSenderIdListAsync(pageNumber, pageSize, System.Threading.CancellationToken.None);
+            return CorporateListAsync(pageNumber, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<CorporateResponse>>> CorpSenderIdListAsync(int? pageNumber, int? pageSize, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<CorporateResponse>>> CorporateListAsync(int? pageNumber, int? pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var urlBuilder_ = new System.Text.StringBuilder();
-            urlBuilder_.Append("api/v5/sender-ids/corporate?");
+            urlBuilder_.Append("api/v5/sender-names/corporate?");
             if (pageNumber != null)
             {
                 urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber") + "=").Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append("&");
@@ -4156,18 +4156,18 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorpSenderIdKycUploadAsync(System.Collections.Generic.IEnumerable<FileParameter> uploads)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorporateKycUploadAsync(System.Collections.Generic.IEnumerable<FileParameter> uploads)
         {
-            return CorpSenderIdKycUploadAsync(uploads, System.Threading.CancellationToken.None);
+            return CorporateKycUploadAsync(uploads, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorpSenderIdKycUploadAsync(System.Collections.Generic.IEnumerable<FileParameter> uploads, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorporateKycUploadAsync(System.Collections.Generic.IEnumerable<FileParameter> uploads, System.Threading.CancellationToken cancellationToken)
         {
             var urlBuilder_ = new System.Text.StringBuilder();
-            urlBuilder_.Append("api/v5/sender-ids/corporate");
+            urlBuilder_.Append("api/v5/sender-names/corporate");
 
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -4248,26 +4248,26 @@ namespace SMSLive247.OpenApi
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorpSenderIdRequestAsync(string companyName, string senderId, System.Collections.Generic.IEnumerable<FileParameter> uploads)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorporateSenderNameRequestAsync(string corporateId, string senderName, System.Collections.Generic.IEnumerable<FileParameter> uploads)
         {
-            return CorpSenderIdRequestAsync(companyName, senderId, uploads, System.Threading.CancellationToken.None);
+            return CorporateSenderNameRequestAsync(corporateId, senderName, uploads, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorpSenderIdRequestAsync(string companyName, string senderId, System.Collections.Generic.IEnumerable<FileParameter> uploads, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<CorporateResponse>> CorporateSenderNameRequestAsync(string corporateId, string senderName, System.Collections.Generic.IEnumerable<FileParameter> uploads, System.Threading.CancellationToken cancellationToken)
         {
-            if (companyName == null)
-                throw new System.ArgumentNullException("companyName");
+            if (corporateId == null)
+                throw new System.ArgumentNullException("corporateId");
 
-            if (senderId == null)
-                throw new System.ArgumentNullException("senderId");
+            if (senderName == null)
+                throw new System.ArgumentNullException("senderName");
 
             var urlBuilder_ = new System.Text.StringBuilder();
-            urlBuilder_.Append("api/v5/sender-ids/corporate/{companyName}/{senderId}");
-            urlBuilder_.Replace("{companyName}", System.Uri.EscapeDataString(ConvertToString(companyName, System.Globalization.CultureInfo.InvariantCulture)));
-            urlBuilder_.Replace("{senderId}", System.Uri.EscapeDataString(ConvertToString(senderId, System.Globalization.CultureInfo.InvariantCulture)));
+            urlBuilder_.Append("api/v5/sender-names/corporate/{corporateId}/{senderName}");
+            urlBuilder_.Replace("{corporateId}", System.Uri.EscapeDataString(ConvertToString(corporateId, System.Globalization.CultureInfo.InvariantCulture)));
+            urlBuilder_.Replace("{senderName}", System.Uri.EscapeDataString(ConvertToString(senderName, System.Globalization.CultureInfo.InvariantCulture)));
 
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -5807,11 +5807,6 @@ namespace SMSLive247.OpenApi
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
         public string Traffic { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("senderID")]
-
-        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public string SenderID { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("key")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
@@ -5944,6 +5939,11 @@ namespace SMSLive247.OpenApi
     public partial class ContactResponse
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("contactID")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public string ContactID { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("dateCreated")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
@@ -6012,20 +6012,40 @@ namespace SMSLive247.OpenApi
     public partial class CorporateResponse
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("corporateName")]
+        [System.Text.Json.Serialization.JsonPropertyName("corporateID")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public string CorporateName { get; set; }
+        public string CorporateID { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("createDate")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public System.DateTimeOffset CreateDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("registrationName")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public string RegistrationName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("registrationNumber")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public string RegistrationNumber { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("registrationDate")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public System.DateTimeOffset? RegistrationDate { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("files")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
         public System.Collections.Generic.ICollection<BlobResponse> Files { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("senderIDs")]
+        [System.Text.Json.Serialization.JsonPropertyName("senderNames")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public System.Collections.Generic.ICollection<SenderIdResponse> SenderIDs { get; set; }
+        public System.Collections.Generic.ICollection<SenderNameResponse> SenderNames { get; set; }
 
     }
 
@@ -6059,10 +6079,10 @@ namespace SMSLive247.OpenApi
     public partial class DeliveryReportResponse
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("smscID")]
+        [System.Text.Json.Serialization.JsonPropertyName("reportID")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public string SmscID { get; set; }
+        public string ReportID { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("phoneNumber")]
 
@@ -6440,6 +6460,11 @@ namespace SMSLive247.OpenApi
     public partial class PurchaseResponse
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("purchaseID")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public string PurchaseID { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("accountID")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
@@ -6499,11 +6524,6 @@ namespace SMSLive247.OpenApi
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
         public string Reference { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("isPaid")]
-
-        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public bool IsPaid { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
 
@@ -6732,20 +6752,14 @@ namespace SMSLive247.OpenApi
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.19.0.0 (NJsonSchema v10.9.0.0 (Newtonsoft.Json v13.0.4.0))")]
-    public partial class SenderIdRequest
+    public partial class SenderNameRequest
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("senderID")]
+        [System.Text.Json.Serialization.JsonPropertyName("senderName")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.Never)]   
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string SenderID { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("purpose")]
-
-        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.Never)]   
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string Purpose { get; set; }
+        public string SenderName { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("sampleText")]
 
@@ -6753,11 +6767,22 @@ namespace SMSLive247.OpenApi
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string SampleText { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("purpose")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.Never)]   
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Purpose { get; set; }
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.19.0.0 (NJsonSchema v10.9.0.0 (Newtonsoft.Json v13.0.4.0))")]
-    public partial class SenderIdResponse
+    public partial class SenderNameResponse
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("senderNameID")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public string SenderNameID { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("accountID")]
 
@@ -6774,10 +6799,10 @@ namespace SMSLive247.OpenApi
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
         public System.DateTimeOffset? DateDecided { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("senderID")]
+        [System.Text.Json.Serialization.JsonPropertyName("senderName")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public string SenderID { get; set; }
+        public string SenderName { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
 
@@ -6915,7 +6940,7 @@ namespace SMSLive247.OpenApi
         [System.Text.Json.Serialization.JsonPropertyName("batchID")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public long BatchID { get; set; }
+        public string BatchID { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("accountID")]
 
@@ -7030,7 +7055,7 @@ namespace SMSLive247.OpenApi
         [System.Text.Json.Serialization.JsonPropertyName("batchID")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public long BatchID { get; set; }
+        public string BatchID { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("messageID")]
 
@@ -7247,20 +7272,25 @@ namespace SMSLive247.OpenApi
     public partial class TransferResponse
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("transferID")]
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
+        public string TransferID { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("dateCreated")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
         public System.DateTimeOffset DateCreated { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("senderID")]
+        [System.Text.Json.Serialization.JsonPropertyName("donorID")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public string SenderID { get; set; }
+        public string DonorID { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("senderName")]
+        [System.Text.Json.Serialization.JsonPropertyName("donorName")]
 
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]   
-        public string SenderName { get; set; }
+        public string DonorName { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("recipientID")]
 

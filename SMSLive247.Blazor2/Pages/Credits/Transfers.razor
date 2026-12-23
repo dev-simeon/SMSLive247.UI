@@ -22,20 +22,20 @@
     <ChildContent>
         <Table DataSource="ds">
             <Columns>
+                <Column Header="Code">
+                    <span class="font-mono">@context.TransferID</span>
+                </Column>
                 <Column Header="Request Date" >
                     <FormatDate DateTime="@context.DateCreated"></FormatDate>
                 </Column>
                 <Column Header="Sender">
-                    @context.SenderName
+                    @context.DonorName
                 </Column>
                 <Column Header="Recipient">
                     @context.RecipientName
                 </Column>
                 <Column Header="Value Sent" Width="120px">
                     <FormatBalance Wallet="@context.Wallet" Balance="@context.WalletCharge" Title="Value Transferred" />
-                </Column>
-                <Column Header="Transfer ID">
-                    <p class="font-mono">@Guid.NewGuid()</p>
                 </Column>
                 <Column Header="Status">
                     <Badge Style="ColorStyle.Success" Value="SUCCESSFUL" />

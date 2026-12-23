@@ -14,12 +14,12 @@ namespace SMSLive247.Blazor.Pages.ViewModels
         public void UpdateNumbers(List<ContactModel> items) => Numbers = items;
 
         public ComposeSimpleModel(
-                IEnumerable<SenderIdResponse> senderIds,
+                IEnumerable<SenderNameResponse> senderNames,
                 IEnumerable<ContactResponse> contacts,
                 IEnumerable<BatchFileResponse> batchFiles)
         {
             Contacts = contacts.Select(x => new ContactModel(x)).ToList();
-            SenderIds = senderIds.ToList();
+            SenderIds = senderNames.ToList();
             BatchFiles = batchFiles
                .Where(x => !string.Equals(x.FileType, "csv", StringComparison.OrdinalIgnoreCase))
                .Select(x => new ContactModel(x)).ToList();

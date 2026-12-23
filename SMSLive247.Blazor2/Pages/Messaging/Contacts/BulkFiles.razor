@@ -11,7 +11,10 @@
     <ChildContent>
         <Table Items="paginatedFiles" EmptyMessage="No files uploaded yet.">
             <Columns>
-                <Column Header="File / Description">
+                <Column Header="Code">
+                    <span class="font-mono">@context.BatchFileID</span>
+                </Column>
+                <Column Header="File Description">
                     <div class="flex items-center gap-3">
                         <div class="flex size-10 shrink-0 items-center justify-center rounded-lg">
                             <Icon Style="Icon.IconStyle.FileText" CssClass="size-5" />

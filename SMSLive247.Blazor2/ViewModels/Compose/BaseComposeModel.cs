@@ -10,7 +10,7 @@ namespace SMSLive247.Blazor.Pages.ViewModels
         public DateTimeOffset? DeliveryTime { get; set; } = null;
         public string ClearMessage() => MessageText = string.Empty;
         public string CounterText() => MessageText.CountSmsMessages(5);
-        public List<SenderIdResponse> SenderIds { get; protected set; } = [];
+        public List<SenderNameResponse> SenderIds { get; protected set; } = [];
 
         public abstract TRequest ToRequest(DateTimeOffset? deliveryTime);
         public abstract IReadOnlyList<string> GetErrorMessages();

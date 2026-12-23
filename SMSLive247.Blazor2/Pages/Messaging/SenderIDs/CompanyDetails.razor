@@ -5,57 +5,40 @@
         <Icon Style="Icon.IconStyle.ChevronLeft" /> Transactional sender IDs
     </button>
     <Card>
-        <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-3">
-                    <h2 id="company-title" class="break-words text-xl font-semibold text-slate-900 dark:text-slate-100">@Company.CorporateName</h2>
-                    <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-brand-700 dark:bg-blue-950/40 dark:text-blue-300">Registered company</span>
+                <h2 id="company-title" class="break-words text-xl font-semibold text-slate-900 dark:text-slate-100">@Company.RegistrationName</h2>
+                <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
+                    <span>Registered: @(Company.RegistrationDate?.ToString("dd MMM yyyy") ?? "Not provided")</span>
+                    <span>Registration number: @(string.IsNullOrWhiteSpace(Company.RegistrationNumber) ? "Not provided" : Company.RegistrationNumber)</span>
+                    <span>@(Company.Files?.Count ?? 0) documents</span>
                 </div>
-                <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Sender ID requests and documents registered for this company.</p>
             </div>
-            <div class="flex flex-col gap-2 sm:min-w-72">
-                @foreach (var document in Company.Files ?? Array.Empty<BlobResponse>())
-                {
-                    <div class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
-                        <span class="min-w-0 truncate text-sm text-slate-700 dark:text-slate-200">@document.Name</span>
-                        @if (!string.IsNullOrWhiteSpace(document.Uri))
-                        {
-                            <a href="@document.Uri" target="_blank" rel="noopener noreferrer" class="shrink-0 text-sm font-medium text-brand-600 hover:underline dark:text-blue-400">View</a>
-                        }
-                    </div>
-                }
-            </div>
+            <Button Text="View details" Style="ColorStyle.Secondary" OnClick="ShowCompanyDetails" />
         </div>
     </Card>
 
-    <div class="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-5">
-        <div class="min-w-0 xl:col-span-2">
+    <div class="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-10">
+        <aside class="min-w-0 lg:col-span-3">
             <Card>
-                <div class="mb-4">
-                    <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">Authorization letter templates</h3>
-                    <p class="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">Download the matching letter, place it on your organization’s letterhead, sign and stamp it, then upload it with your request.</p>
-                </div>
-                <div class="space-y-3">
-                    <a href="/documents/sender-id-authorization/MTN-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800">
-                        <span class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-bold text-brand-700 dark:bg-blue-950/60 dark:text-blue-300">MTN</span><span class="truncate">MTN Nigeria authorization</span></span>
-                        <span class="flex shrink-0 items-center gap-1 text-brand-600 dark:text-blue-400"><Icon Style="Icon.IconStyle.Download" /><span>Download</span></span>
-                    </a>
-                    <a href="/documents/sender-id-authorization/Airtel-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800">
-                        <span class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-bold text-brand-700 dark:bg-blue-950/60 dark:text-blue-300">AIR</span><span class="truncate">Airtel Nigeria authorization</span></span>
-                        <span class="flex shrink-0 items-center gap-1 text-brand-600 dark:text-blue-400"><Icon Style="Icon.IconStyle.Download" /><span>Download</span></span>
-                    </a>
-                    <a href="/documents/sender-id-authorization/Glo-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800">
-                        <span class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-bold text-brand-700 dark:bg-blue-950/60 dark:text-blue-300">GLO</span><span class="truncate">Globacom (Glo) authorization</span></span>
-                        <span class="flex shrink-0 items-center gap-1 text-brand-600 dark:text-blue-400"><Icon Style="Icon.IconStyle.Download" /><span>Download</span></span>
-                    </a>
-                    <a href="/documents/sender-id-authorization/9mobile-Authorization-Letter.docx" download class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-3 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-300 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800">
-                        <span class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-bold text-brand-700 dark:bg-blue-950/60 dark:text-blue-300">9MB</span><span class="truncate">9mobile authorization</span></span>
-                        <span class="flex shrink-0 items-center gap-1 text-brand-600 dark:text-blue-400"><Icon Style="Icon.IconStyle.Download" /><span>Download</span></span>
-                    </a>
+                <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">Authorization letter templates</h3>
+                <p class="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">Download, complete and sign the matching letter for each network.</p>
+                <div class="mt-4 grid grid-cols-2 gap-2">
+                    @foreach (var network in templates)
+                    {
+                        <a href="@($"/documents/sender-id-authorization/{network.File}")" download
+                           class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 no-underline transition hover:border-brand-400 hover:bg-blue-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <span class="flex min-w-0 items-center gap-2">
+                                <Icon Style="Icon.IconStyle.FileText" CssClass="shrink-0 text-slate-500 dark:text-slate-400" />
+                                <span class="truncate">@network.Name</span>
+                            </span>
+                            <Icon Style="Icon.IconStyle.Download" CssClass="shrink-0 text-brand-600 dark:text-blue-400" />
+                        </a>
+                    }
                 </div>
             </Card>
-        </div>
-        <div class="min-w-0 xl:col-span-3">
+        </aside>
+        <div class="min-w-0 lg:col-span-7">
             <PageBody>
                 <HeaderLeft>
                     <SearchBox @bind-SearchTerm="searchQuery" InstantSearch="true">
@@ -74,7 +57,7 @@
                     <Table Items="FilteredItems" EmptyMessage="No sender ID requests for this company yet" AllowSelect="false">
                         <Columns>
                             <Column Header="Sender ID">
-                                <button type="button" class="font-medium text-brand-600 hover:underline dark:text-blue-400" @onclick="() => ShowDetails(context)">@context.SenderID</button>
+                                <button type="button" class="font-medium text-brand-600 hover:underline dark:text-blue-400" @onclick="() => ShowDetails(context)">@context.SenderName</button>
                             </Column>
                             <Column Header="Status"><Badge Variant="Badge.StatusVariant.SenderIdRequest" Value="@(context.Status ?? "rejected")" /></Column>
                             <Column Header="Date Requested"><FormatDate DateTime="@context.DateRequested"></FormatDate></Column>
@@ -86,8 +69,39 @@
     </div>
 </section>
 
+<Modal Title="Company details" Size="Modal.ModalSize.Medium" @bind-IsVisible="isCompanyDetailsVisible">
+    <Body>
+        <div class="space-y-4">
+            <dl class="space-y-2 text-sm">
+                <div><dt class="text-slate-500">Company name</dt><dd class="font-medium text-slate-900 dark:text-slate-100">@Company.RegistrationName</dd></div>
+                <div><dt class="text-slate-500">Registration number</dt><dd class="font-medium text-slate-900 dark:text-slate-100">@(Company.RegistrationNumber ?? "Not provided")</dd></div>
+                <div><dt class="text-slate-500">Registration date</dt><dd class="font-medium text-slate-900 dark:text-slate-100">@(Company.RegistrationDate?.ToString("dd MMM yyyy") ?? "Not provided")</dd></div>
+            </dl>
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Documents</h3>
+            @if (Company.Files is null || Company.Files.Count == 0)
+            {
+                <p class="text-sm text-slate-500">No documents available.</p>
+            }
+            else
+            {
+                <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+                    @foreach (var document in Company.Files)
+                    {
+                        <li class="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                            <span class="min-w-0 truncate">@document.Name</span>
+                            @if (!string.IsNullOrWhiteSpace(document.Uri))
+                            {
+                                <a href="@document.Uri" target="_blank" rel="noopener noreferrer" class="text-brand-600 hover:underline dark:text-blue-400">View</a>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </Body>
+</Modal>
 
-<TransactionalModal @ref="requestModal" CompanyName="@(Company.CorporateName ?? string.Empty)" OnCompleted="OnRefresh" />
+<TransactionalModal @ref="requestModal" CorporateID="@(Company.CorporateID ?? string.Empty)" OnCompleted="OnRefresh" />
 <TransactionalDetailsModal Company="Company" Request="selectedRequest" @bind-IsVisible="isDetailsVisible" />
 
 @code {
@@ -95,21 +109,32 @@
     [Parameter] public EventCallback OnBack { get; set; }
     [Parameter] public EventCallback OnRefresh { get; set; }
 
+    private static readonly (string Name, string File)[] templates =
+    [
+        ("MTN", "MTN-Authorization-Letter.docx"),
+        ("Airtel", "Airtel-Authorization-Letter.docx"),
+        ("Glo", "Glo-Authorization-Letter.docx"),
+        ("9mobile", "9mobile-Authorization-Letter.docx")
+    ];
+
+    private bool isCompanyDetailsVisible;
+    private void ShowCompanyDetails() => isCompanyDetailsVisible = true;
+
     private TransactionalModal requestModal = default!;
-    private SenderIdResponse? selectedRequest;
+    private SenderNameResponse? selectedRequest;
     private bool isDetailsVisible;
     private string? searchStatus;
     private string? searchQuery;
 
-    private List<SenderIdResponse> FilteredItems => (Company.SenderIDs ?? [])
+    private List<SenderNameResponse> FilteredItems => (Company.SenderNames ?? [])
         .Where(item => string.IsNullOrWhiteSpace(searchStatus)
             || string.Equals(item.Status, searchStatus, StringComparison.OrdinalIgnoreCase))
         .Where(item => string.IsNullOrWhiteSpace(searchQuery)
-            || item.SenderID?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) == true).ToList();
+            || item.SenderName?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) == true).ToList();
 
     private void OpenRequest() => requestModal.Show();
 
-    private void ShowDetails(SenderIdResponse request)
+    private void ShowDetails(SenderNameResponse request)
     {
         selectedRequest = request;
         isDetailsVisible = true;

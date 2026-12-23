@@ -32,16 +32,16 @@
         }
     }
 
-    private List<SenderIdResponse> promotional = [];
+    private List<SenderNameResponse> promotional = [];
     protected override async Task OnInitializedAsync() => await FetchData();
 
     private async Task FetchData()
     {
         try
         {
-            var response = await apiClient.SenderIdListAsync(1, 500);
-            var senderIds = response.Result?.ToList() ?? [];
-            promotional = senderIds.Where(x => !IsTransactional(x)).ToList();
+            var response = await apiClient.SenderNameListAsync(1, 500);
+            var senderNames = response.Result?.ToList() ?? [];
+            promotional = senderNames.Where(x => !IsTransactional(x)).ToList();
         }
         catch (ApiException ex)
         {
@@ -53,7 +53,7 @@
         }
     }
 
-    private static bool IsTransactional(SenderIdResponse senderId) =>
+    private static bool IsTransactional(SenderNameResponse senderId) =>
        string.Equals(senderId.RouteType, "CORPORATE", StringComparison.OrdinalIgnoreCase) ||
        string.Equals(senderId.Purpose, "Transactional", StringComparison.OrdinalIgnoreCase);
 }

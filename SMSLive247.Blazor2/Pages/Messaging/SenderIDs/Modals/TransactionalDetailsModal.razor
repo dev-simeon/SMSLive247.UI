@@ -5,11 +5,11 @@
         @if (Request is not null && Company is not null)
         {
             <div class="space-y-5">
-                <p class="text-sm text-slate-500 dark:text-slate-400">Company: <span class="font-medium text-slate-800 dark:text-slate-200">@Company.CorporateName</span></p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Company: <span class="font-medium text-slate-800 dark:text-slate-200">@Company.RegistrationName</span></p>
                 <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Sender ID</dt>
-                        <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">@Request.SenderID</dd>
+                        <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">@Request.SenderName</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</dt>
@@ -46,7 +46,7 @@
 
 @code {
     [Parameter] public CorporateResponse? Company { get; set; }
-    [Parameter] public SenderIdResponse? Request { get; set; }
+    [Parameter] public SenderNameResponse? Request { get; set; }
     [Parameter] public bool IsVisible { get; set; }
     [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
 

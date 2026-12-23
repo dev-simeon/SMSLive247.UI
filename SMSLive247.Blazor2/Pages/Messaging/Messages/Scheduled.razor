@@ -5,6 +5,9 @@
     <ChildContent>
         <Table DataSource="ds">
             <Columns>
+                <Column Header="Code" Width="150px">
+                    <span class="font-mono">MSG_@context.BatchID</span>
+                </Column>
                 <Column Header="Scheduled Time" Width="180px">
                     <FormatDate DateTime="@context.DateSubmitted"></FormatDate>
                 </Column>
@@ -62,7 +65,7 @@
         await ds.LoadData(alert);
     }
     
-    private async Task AbortBatch(long batchId)
+    private async Task AbortBatch(string batchId)
     {
         bool confirmed = await alert.Confirm("Are you sure you want to cancel this batch?");
         if (confirmed)
@@ -72,7 +75,7 @@
         }
     }
 
-    private async Task ResumeBatch(long batchId)
+    private async Task ResumeBatch(string batchId)
     {
         bool confirmed = await alert.Confirm("Are you sure you want to resume this batch now?");
         if (confirmed)

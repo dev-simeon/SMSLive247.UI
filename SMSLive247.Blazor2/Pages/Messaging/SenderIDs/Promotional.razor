@@ -27,7 +27,10 @@
     <ChildContent>
         <Table Items="filteredItems" EmptyMessage="No promotional sender ID requests found">
             <Columns>
-                <Column Header="Sender ID">@context.SenderID</Column>
+                <Column Header="Code">
+                    <span class="font-mono">@context.SenderNameID</span>
+                </Column>
+                <Column Header="Sender ID">@context.SenderName</Column>
                 <Column Header="Purpose / Sample Message" Width="40%">
                     <div class="flex flex-col">
                         <div class="mb-0.5 text-sm font-medium text-slate-900 dark:text-slate-100">@context.Purpose</div>
@@ -61,24 +64,24 @@
 <PromotionalModal @ref="requestModal" OnCompleted="OnRefresh" />
 
 @code {
-    [Parameter] public IReadOnlyList<SenderIdResponse> Items { get; set; } = [];
+    [Parameter] public IReadOnlyList<SenderNameResponse> Items { get; set; } = [];
     [Parameter] public EventCallback OnRefresh { get; set; }
 
     private string? searchStatus;
     private string? searchQuery;
-    private List<SenderIdResponse> filteredItems = [];
+    private List<SenderNameResponse> filteredItems = [];
     private PromotionalModal requestModal = new();
 
     protected override void OnParametersSet() => ApplyFilters();
 
     private void ApplyFilters()
     {
-        IEnumerable<SenderIdResponse> filtered = Items;
+        IEnumerable<SenderNameResponse> filtered = Items;
         if (!string.IsNullOrWhiteSpace(searchStatus))
             filtered = filtered.Where(x => string.Equals(x.Status, searchStatus, StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrWhiteSpace(searchQuery))
             filtered = filtered.Where(x =>
-                (x.SenderID?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (x.SenderName?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 (x.Purpose?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 (x.SampleText?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 (x.Remarks?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false));
@@ -90,7 +93,7 @@
         ApplyFilters();
     }
 
-    private static bool IsRejected(SenderIdResponse item) => string.Equals(item.Status, "REJECTED", StringComparison.OrdinalIgnoreCase);
+    private static bool IsRejected(SenderNameResponse item) => string.Equals(item.Status, "REJECTED", StringComparison.OrdinalIgnoreCase);
 
     private static string GetSenderIdRejectionReason(string value) => value switch
     {
@@ -103,14 +106,14 @@
         _                   => "The sender ID was rejected because it does not meet the sender ID requirements."
     };
 
-    private async Task HandleDelete(SenderIdResponse item)
+    private async Task HandleDelete(SenderNameResponse item)
     {
-        if (!await alert.Confirm($"Are you sure you want to delete [{item.SenderID}]?", "Delete Sender ID"))
+        if (!await alert.Confirm($"Are you sure you want to delete [{item.SenderName}]?", "Delete Sender ID"))
             return;
 
         try
         {
-            await apiClient.SenderIdDeleteAsync(item.SenderID);
+            await apiClient.SenderNameDeleteAsync(item.SenderName);
             await alert.Success("Sender ID deleted successfully.", "Deleted");
             await OnRefresh.InvokeAsync();
         }

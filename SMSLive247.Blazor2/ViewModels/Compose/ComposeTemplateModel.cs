@@ -13,10 +13,10 @@ namespace SMSLive247.Blazor.Pages.ViewModels
         public readonly List<string> ColumnNames = [];
 
         public ComposeTemplateModel(
-            IEnumerable<SenderIdResponse> senderIds,
+            IEnumerable<SenderNameResponse> senderNames,
             IEnumerable<BatchFileResponse> batchFiles)
         {
-            SenderIds = senderIds.ToList();
+            SenderIds = senderNames.ToList();
             UpdateBatchFiles(batchFiles);
         }
 

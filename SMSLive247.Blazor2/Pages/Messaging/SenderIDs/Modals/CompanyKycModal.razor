@@ -1,34 +1,60 @@
 @namespace SMSLive247.Blazor.Pages.Messaging.SenderIDs.Modals
 
-<Modal Title="Upload KYC documents" Size="Modal.ModalSize.Medium" @bind-IsVisible="isVisible">
+<Modal Title="Upload KYC documents" Size="Modal.ModalSize.Medium" FixedHeight="true" @bind-IsVisible="isVisible">
     <Body>
         <div class="space-y-4">
             <p class="text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Select the company’s CAC, operating licence and any other supporting KYC documents.
+                Select the company’s CAC, operating licence if required, and any supporting KYC documents.
             </p>
+            <fieldset>
+                <legend class="mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">Does your business require an operating licence?</legend>
+                <div class="flex gap-5 text-sm text-slate-700 dark:text-slate-200" style="gap: 1.25rem;">
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="operating-licence" checked="@(requiresLicense == true)" @onchange="() => SetLicenseRequirement(true)" class="accent-brand-500" /> Yes
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="operating-licence" checked="@(requiresLicense == false)" @onchange="() => SetLicenseRequirement(false)" class="accent-brand-500" /> No
+                    </label>
+                </div>
+            </fieldset>
 
-            <FormInput TValue="List<IBrowserFile>" Type="file" Label="Select KYC documents"
-                       HelpText="PDF files only, up to 15 MB each. You can select multiple files."
-                       Value="selectedFiles" ValueExpression="@(() => selectedFiles)"
-                       id="company-kyc-files" multiple accept=".pdf,application/pdf"
-                       OnFileChange="SelectFiles" />
-
-            @if (selectedFiles.Count > 0)
+            @if (requiresLicense.HasValue)
             {
-                <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
-                    @foreach (var file in selectedFiles)
-                    {
-                        <li @key="file" class="flex items-center justify-between gap-3 px-3 py-2.5">
-                            <span class="min-w-0 truncate text-sm text-slate-700 dark:text-slate-200" title="@file.Name">@file.Name</span>
-                            <button type="button" class="shrink-0 text-sm font-medium text-brand-600 hover:underline dark:text-blue-400" @onclick="() => RemoveFile(file)">Remove</button>
-                        </li>
-                    }
-                </ul>
+                <FormInput TValue="IBrowserFile" Type="file" Label="CAC document"
+                           HelpText="PDF only, up to 15 MB."
+                           Value="cacFile" ValueExpression="@(() => cacFile)"
+                           accept=".pdf,application/pdf" OnFileChange="SelectCac" />
+
+                @if (requiresLicense == true)
+                {
+                    <FormInput TValue="IBrowserFile" Type="file" Label="Operating licence"
+                               HelpText="PDF only, up to 15 MB."
+                               Value="licenseFile" ValueExpression="@(() => licenseFile)"
+                               accept=".pdf,application/pdf" OnFileChange="SelectLicense" />
+                }
+
+                <FormInput TValue="List<IBrowserFile>" Type="file" Label="Supporting documents (optional)"
+                           HelpText="Select multiple PDFs, up to 15 MB each."
+                           Value="supportingFiles" ValueExpression="@(() => supportingFiles)"
+                           multiple accept=".pdf,application/pdf" OnFileChange="SelectSupporting" />
+
+                @if (supportingFiles.Count > 0)
+                {
+                    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+                        @foreach (var file in supportingFiles)
+                        {
+                            <li @key="file" class="flex items-center justify-between gap-3 px-3 py-2">
+                                <span class="min-w-0 truncate text-sm text-slate-700 dark:text-slate-200">@file.Name</span>
+                                <button type="button" class="shrink-0 text-sm font-medium text-brand-600 hover:underline" @onclick="() => supportingFiles.Remove(file)">Remove</button>
+                            </li>
+                        }
+                    </ul>
+                }
             }
         </div>
     </Body>
     <Footer>
-        <Button Text="Upload documents" Icon="Icon.IconStyle.FileText" IsBusy="@isUploading" IsDisabled="@(selectedFiles.Count == 0 || isUploading)" OnClick="Upload" />
+        <Button Text="Upload documents" Icon="Icon.IconStyle.FileText" IsBusy="@isUploading" IsDisabled="@(!CanUpload || isUploading)" OnClick="Upload" />
         <Button Text="Cancel" Style="ColorStyle.Secondary" IsDisabled="@isUploading" OnClick="Cancel" />
     </Footer>
 </Modal>
@@ -36,13 +62,20 @@
 @code {
     [Parameter] public EventCallback OnCompleted { get; set; }
 
-    private readonly List<IBrowserFile> selectedFiles = [];
+    private bool? requiresLicense;
+    private IBrowserFile? cacFile;
+    private IBrowserFile? licenseFile;
+    private List<IBrowserFile> supportingFiles = [];
     private bool isVisible;
     private bool isUploading;
 
+    private bool CanUpload => requiresLicense.HasValue && cacFile is not null
+        && (requiresLicense == false || licenseFile is not null);
+
     public void Show()
     {
-        selectedFiles.Clear();
+        ClearFiles();
+        requiresLicense = null;
         isVisible = true;
         StateHasChanged();
     }
@@ -54,26 +87,48 @@
         return Task.CompletedTask;
     }
 
-    private async Task SelectFiles(InputFileChangeEventArgs args)
+    private void SetLicenseRequirement(bool required)
     {
-        selectedFiles.Clear();
+        requiresLicense = required;
+        if (!required)
+            licenseFile = null;
+    }
+
+    private void ClearFiles()
+    {
+        cacFile = null;
+        licenseFile = null;
+        supportingFiles.Clear();
+    }
+
+    private async Task<IBrowserFile?> ValidateFile(IBrowserFile file)
+    {
+        if (PdfFileValidation.GetErrorMessage(file, "Document") is not { } error)
+            return file;
+
+        await alert.Error(error, "Invalid PDF");
+        return null;
+    }
+
+    private async Task SelectCac(InputFileChangeEventArgs args) => cacFile = await ValidateFile(args.File);
+
+    private async Task SelectLicense(InputFileChangeEventArgs args) => licenseFile = await ValidateFile(args.File);
+
+    private async Task SelectSupporting(InputFileChangeEventArgs args)
+    {
+        supportingFiles.Clear();
         var files = args.GetMultipleFiles(int.MaxValue);
         foreach (var file in files)
         {
-            if (PdfFileValidation.GetErrorMessage(file, "KYC documents") is { } error)
-            {
-                await alert.Error(error, "Invalid PDF");
+            if (await ValidateFile(file) is null)
                 return;
-            }
         }
-        selectedFiles.AddRange(files);
+        supportingFiles.AddRange(files);
     }
-
-    private void RemoveFile(IBrowserFile file) => selectedFiles.Remove(file);
 
     private async Task Upload(MouseEventArgs _)
     {
-        if (selectedFiles.Count == 0 || isUploading)
+        if (!CanUpload || isUploading)
             return;
 
         var streams = new List<Stream>();
@@ -82,14 +137,18 @@
         {
             isUploading = true;
             var uploads = new List<FileParameter>();
-            foreach (var file in selectedFiles)
+            var files = new List<IBrowserFile> { cacFile! };
+            if (requiresLicense == true)
+                files.Add(licenseFile!);
+            files.AddRange(supportingFiles);
+            foreach (var file in files)
             {
                 var stream = file.OpenReadStream(PdfFileValidation.MaxFileSize);
                 streams.Add(stream);
                 uploads.Add(new FileParameter(stream, file.Name, file.ContentType));
             }
 
-            await apiClient.CorpSenderIdKycUploadAsync(uploads);
+            await apiClient.CorporateKycUploadAsync(uploads);
             uploaded = true;
         }
         catch (ApiException ex)
@@ -111,7 +170,7 @@
         if (!uploaded)
             return;
 
-        selectedFiles.Clear();
+        ClearFiles();
         isVisible = false;
         await alert.Success("KYC documents uploaded");
         await OnCompleted.InvokeAsync();

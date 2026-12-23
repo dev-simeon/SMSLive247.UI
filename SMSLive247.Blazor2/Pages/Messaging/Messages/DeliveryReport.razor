@@ -295,9 +295,9 @@
 
     private string successRate => total > 0 ? $"{(double)delivered / total * 100:F1}" : "0.0";
 
-    public async Task Show(long batchId)
+    public async Task Show(string batchId)
     {
-        Id = batchId.ToString();
+        Id = batchId;
         batch = null;
         allReports = [];
         searchQuery = "";
@@ -315,7 +315,7 @@
 
     private async Task FetchData()
     {
-        if (string.IsNullOrWhiteSpace(Id) || !long.TryParse(Id, out long numericBatchId))
+        if (string.IsNullOrWhiteSpace(Id))
         {
             errorMessage = "Invalid batch identifier.";
             isLoading = false;
@@ -330,7 +330,7 @@
             // 1. Fetch batch information
             try
             {
-                var batchResponse = await apiClient.SmsBatchGetAsync(numericBatchId);
+                var batchResponse = await apiClient.SmsBatchGetAsync(Id);
                 batch = batchResponse.Result;
             }
             catch (ApiException ex)
@@ -349,7 +349,7 @@
             // 2. Fetch reports list (gracefully catch if reports are not yet available or 500 divide-by-zero on empty batch)
             try
             {
-                var reportsResponse = await apiClient.SmsBatchReportsListAsync(numericBatchId);
+                var reportsResponse = await apiClient.SmsBatchReportsListAsync(Id);
                 if (reportsResponse.Result != null)
                 {
                     allReports = FlattenReports(reportsResponse.Result);
@@ -415,7 +415,7 @@
                         CreditsCharged = msg.WalletCharge / (reports.Count > 0 ? reports.Count : 1),
                         DateSubmitted = msg.DateSubmitted,
                         Status = rep.Status ?? "UNKNOWN",
-                        SmscID = rep.SmscID ?? "—",
+                        SmscID = rep.ReportID ?? "—",
                         ReportDate = rep.ReportDate
                     });
                 }

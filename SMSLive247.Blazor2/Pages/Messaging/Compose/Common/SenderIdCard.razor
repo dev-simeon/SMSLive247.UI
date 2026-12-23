@@ -25,7 +25,7 @@
                     <optgroup label="Approved" class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                         @foreach (var item in approved)
                         {
-                            <option value="@item.SenderID" class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">@item.SenderID</option>
+                            <option value="@item.SenderName" class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">@item.SenderName</option>
                         }
                     </optgroup>
                 }
@@ -34,7 +34,7 @@
                     <optgroup label="Pending/Rejected" class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                         @foreach (var item in others)
                         {
-                            <option value="@item.SenderID" disabled class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">@item.SenderID</option>
+                            <option value="@item.SenderName" disabled class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">@item.SenderName</option>
                         }
                     </optgroup>
                 }

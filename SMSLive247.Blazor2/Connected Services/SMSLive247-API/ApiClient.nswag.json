@@ -892,8 +892,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           }
         ],
@@ -921,8 +920,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           }
         ],
@@ -968,8 +966,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           }
         ],
@@ -990,8 +987,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           }
         ],
@@ -1014,8 +1010,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           }
         ],
@@ -1739,15 +1734,15 @@
         }
       }
     },
-    "/api/v5/sender-ids/{senderId}": {
+    "/api/v5/sender-names/{senderName}": {
       "delete": {
         "tags": [
-          "Sender ID"
+          "Sender Name"
         ],
-        "operationId": "SenderIdDelete",
+        "operationId": "SenderNameDelete",
         "parameters": [
           {
-            "name": "senderId",
+            "name": "senderName",
             "in": "path",
             "required": true,
             "schema": {
@@ -1761,7 +1756,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SenderIdResponse"
+                  "$ref": "#/components/schemas/SenderNameResponse"
                 }
               }
             }
@@ -1769,12 +1764,12 @@
         }
       }
     },
-    "/api/v5/sender-ids": {
+    "/api/v5/sender-names": {
       "get": {
         "tags": [
-          "Sender ID"
+          "Sender Name"
         ],
-        "operationId": "SenderIdList",
+        "operationId": "SenderNameList",
         "parameters": [
           {
             "name": "PageNumber",
@@ -1805,7 +1800,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/SenderIdResponse"
+                    "$ref": "#/components/schemas/SenderNameResponse"
                   }
                 }
               }
@@ -1815,24 +1810,24 @@
       },
       "post": {
         "tags": [
-          "Sender ID"
+          "Sender Name"
         ],
-        "operationId": "SenderIdRequest",
+        "operationId": "SenderNameRequest",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SenderIdRequest"
+                "$ref": "#/components/schemas/SenderNameRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/SenderIdRequest"
+                "$ref": "#/components/schemas/SenderNameRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/SenderIdRequest"
+                "$ref": "#/components/schemas/SenderNameRequest"
               }
             }
           }
@@ -1843,7 +1838,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SenderIdResponse"
+                  "$ref": "#/components/schemas/SenderNameResponse"
                 }
               }
             }
@@ -1851,12 +1846,12 @@
         }
       }
     },
-    "/api/v5/sender-ids/corporate": {
+    "/api/v5/sender-names/corporate": {
       "get": {
         "tags": [
-          "Sender ID"
+          "Sender Name"
         ],
-        "operationId": "CorpSenderIdList",
+        "operationId": "CorporateList",
         "parameters": [
           {
             "name": "PageNumber",
@@ -1897,9 +1892,9 @@
       },
       "post": {
         "tags": [
-          "Sender ID"
+          "Sender Name"
         ],
-        "operationId": "CorpSenderIdKycUpload",
+        "operationId": "CorporateKycUpload",
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -1937,15 +1932,15 @@
         }
       }
     },
-    "/api/v5/sender-ids/corporate/{companyName}/{senderId}": {
+    "/api/v5/sender-names/corporate/{corporateId}/{senderName}": {
       "post": {
         "tags": [
-          "Sender ID"
+          "Sender Name"
         ],
-        "operationId": "CorpSenderIdRequest",
+        "operationId": "CorporateSenderNameRequest",
         "parameters": [
           {
-            "name": "companyName",
+            "name": "corporateId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1953,7 +1948,7 @@
             }
           },
           {
-            "name": "senderId",
+            "name": "senderName",
             "in": "path",
             "required": true,
             "schema": {
@@ -2720,11 +2715,6 @@
             "readOnly": true,
             "nullable": true
           },
-          "senderID": {
-            "type": "string",
-            "readOnly": true,
-            "nullable": true
-          },
           "key": {
             "type": "string",
             "readOnly": true,
@@ -2850,6 +2840,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "contactID": {
+            "type": "string",
+            "readOnly": true
+          },
           "dateCreated": {
             "type": "string",
             "readOnly": true,
@@ -2916,22 +2910,43 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "corporateName": {
+          "corporateID": {
             "type": "string",
             "readOnly": true
           },
+          "createDate": {
+            "type": "string",
+            "readOnly": true,
+            "format": "date-time"
+          },
+          "registrationName": {
+            "type": "string",
+            "readOnly": true
+          },
+          "registrationNumber": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "registrationDate": {
+            "type": "string",
+            "readOnly": true,
+            "format": "date-time",
+            "nullable": true
+          },
           "files": {
             "type": "array",
+            "readOnly": true,
             "items": {
               "$ref": "#/components/schemas/BlobResponse"
             }
           },
-          "senderIDs": {
+          "senderNames": {
             "type": "array",
             "readOnly": true,
             "nullable": true,
             "items": {
-              "$ref": "#/components/schemas/SenderIdResponse"
+              "$ref": "#/components/schemas/SenderNameResponse"
             }
           }
         }
@@ -2962,7 +2977,7 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "smscID": {
+          "reportID": {
             "type": "string",
             "readOnly": true
           },
@@ -3297,6 +3312,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "purchaseID": {
+            "type": "string",
+            "readOnly": true
+          },
           "accountID": {
             "type": "string",
             "readOnly": true
@@ -3350,10 +3369,6 @@
           },
           "reference": {
             "type": "string",
-            "readOnly": true
-          },
-          "isPaid": {
-            "type": "boolean",
             "readOnly": true
           },
           "status": {
@@ -3535,30 +3550,34 @@
           3
         ]
       },
-      "SenderIdRequest": {
+      "SenderNameRequest": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "purpose",
           "sampleText",
-          "senderID"
+          "senderName"
         ],
         "properties": {
-          "senderID": {
-            "type": "string"
-          },
-          "purpose": {
+          "senderName": {
             "type": "string"
           },
           "sampleText": {
             "type": "string"
+          },
+          "purpose": {
+            "type": "string"
           }
         }
       },
-      "SenderIdResponse": {
+      "SenderNameResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "senderNameID": {
+            "type": "string",
+            "readOnly": true
+          },
           "accountID": {
             "type": "string",
             "readOnly": true
@@ -3574,7 +3593,7 @@
             "format": "date-time",
             "nullable": true
           },
-          "senderID": {
+          "senderName": {
             "type": "string",
             "readOnly": true
           },
@@ -3706,9 +3725,8 @@
         "additionalProperties": false,
         "properties": {
           "batchID": {
-            "type": "integer",
-            "readOnly": true,
-            "format": "int64"
+            "type": "string",
+            "readOnly": true
           },
           "accountID": {
             "type": "string",
@@ -3814,9 +3832,8 @@
         "additionalProperties": false,
         "properties": {
           "batchID": {
-            "type": "integer",
-            "readOnly": true,
-            "format": "int64"
+            "type": "string",
+            "readOnly": true
           },
           "messageID": {
             "type": "string",
@@ -4018,16 +4035,20 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "transferID": {
+            "type": "string",
+            "readOnly": true
+          },
           "dateCreated": {
             "type": "string",
             "readOnly": true,
             "format": "date-time"
           },
-          "senderID": {
+          "donorID": {
             "type": "string",
             "readOnly": true
           },
-          "senderName": {
+          "donorName": {
             "type": "string",
             "readOnly": true
           },
@@ -4171,7 +4192,7 @@
       "name": "Routing"
     },
     {
-      "name": "Sender ID"
+      "name": "Sender Name"
     },
     {
       "name": "Simple Message"

@@ -34,7 +34,7 @@
     {
         try
         {
-            var t1 = apiClient.SenderIdListAsync(1, 500);
+            var t1 = apiClient.SenderNameListAsync(1, 500);
             var t2 = apiClient.BatchFileListAsync();
 
             await Task.WhenAll(t1, t2);
