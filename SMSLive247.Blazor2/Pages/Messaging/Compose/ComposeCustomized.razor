@@ -17,7 +17,7 @@
         <div class="lg:col-span-1">
             <div class="sticky top-6 flex flex-col gap-6">
                 <SenderIdCard Model="@model" OnChanged="(id) => StateHasChanged()" />                
-                <SchedulerCard Model="@model" />          
+                <SchedulerCard Model="@model" OnChanged="StateHasChanged" />
                 <SubmitCard Model="@model" ApiSubmit="apiClient.SmsBatchCsvCreateAsync" />
             </div>
         </div>

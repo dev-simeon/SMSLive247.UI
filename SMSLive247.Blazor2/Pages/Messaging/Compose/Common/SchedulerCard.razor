@@ -5,7 +5,7 @@
         <label class="group flex cursor-pointer items-center gap-3">
             <input type="radio" name="@radioGroup"
                    class="size-4 border-slate-300 text-brand-600 focus:ring-brand-500"
-                   checked="@(!Model.DeliveryTime.HasValue)" @onchange="() => Model.DeliveryTime = null" />
+                   checked="@(!Model.DeliveryTime.HasValue)" @onchange="() => SetDeliveryTime(null)" />
             <span class="text-slate-500 group-hover:text-brand-600">
                 Send Immediately
             </span>
@@ -13,7 +13,7 @@
         <label class="group flex cursor-pointer items-center gap-3">
             <input type="radio" name="@radioGroup"
                    class="size-4 border-slate-300 text-brand-600 focus:ring-brand-500"
-                   checked="@Model.DeliveryTime.HasValue" @onchange="() => Model.DeliveryTime = DateTime.Now" />
+                   checked="@Model.DeliveryTime.HasValue" @onchange="() => SetDeliveryTime(DateTimeOffset.Now)" />
             <span class="text-slate-500 group-hover:text-brand-600">
                 Schedule for Later
             </span>
@@ -34,7 +34,7 @@
                 <div class="flex size-10 shrink-0 items-center justify-center rounded-l-lg border-y border-l border-slate-200 bg-slate-50 text-slate-400">
                     <Icon Style="Icon.IconStyle.Clock" CssClass="text-base" />
                 </div>
-                <input type="datetime-local" @bind="Model.DeliveryTime"
+                <input type="datetime-local" @bind="Model.DeliveryTime" @bind:after="NotifyChanged"
                        min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
                        class="w-full rounded-r-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500" />
             </div>
@@ -45,6 +45,15 @@
 
 @code {
     [Parameter, EditorRequired] public required BaseComposeModel<TRequest> Model { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task SetDeliveryTime(DateTimeOffset? deliveryTime)
+    {
+        Model.DeliveryTime = deliveryTime;
+        return NotifyChanged();
+    }
+
+    private Task NotifyChanged() => OnChanged.InvokeAsync();
 
     private readonly string radioGroup = $"r-{Guid.NewGuid():N}";
     private readonly string timeZoneString = " West/Central Africa GMT +1";
